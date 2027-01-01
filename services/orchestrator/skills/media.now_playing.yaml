@@ -1,0 +1,16 @@
+# skills/media.now_playing.yaml — skill manifest (Blueprint §5.4)
+name: media.now_playing
+version: 1.0.0
+server: local://device_audio
+owner: platform-team
+risk_tier: 0
+scopes: [host:media]
+specialist: device
+idempotency: natural
+latency_hint_ms: 400
+input_schema:
+  type: object
+  properties: {}
+  additionalProperties: false
+returns: {available: boolean, title: string, artist: string, app: string, status: string}
+describe_for_model: "What song or video is playing on this computer right now (title, artist, app, playing/paused). Returns available=false when the OS media session can't be read — then say you can't tell."

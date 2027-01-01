@@ -1,0 +1,18 @@
+# skills/news.search.yaml — skill manifest (Blueprint §5.4)
+name: news.search
+version: 1.0.0
+server: local://web
+owner: knowledge-team
+risk_tier: 0
+scopes: [web:read]
+specialist: research
+idempotency: natural
+latency_hint_ms: 900
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query: {type: string, minLength: 2, maxLength: 200}
+  additionalProperties: false
+returns: {card: news}
+describe_for_model: "Latest news headlines on a topic."

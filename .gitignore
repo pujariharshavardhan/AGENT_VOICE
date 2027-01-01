@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.tmp/
+services/orchestrator/data/aria.db*
+.env
+eval-report.json
+
+services/orchestrator/data/voices/
+services/orchestrator/data/media/
+
+# personal runtime data (never commit)
+services/orchestrator/data/file_snapshots/
+services/orchestrator/data/corpus/private_*/
+services/orchestrator/data/uploads/
+services/orchestrator/data/artifacts/
+services/orchestrator/data/*.db*
+.pytest_cache/
+*.log
+.env.*
+!.env.example

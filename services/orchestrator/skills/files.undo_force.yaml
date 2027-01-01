@@ -1,0 +1,17 @@
+# skills/files.undo_force.yaml — undo a file change even though the file changed since · package file-ops-undo
+name: files.undo_force
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 300
+input_schema:
+  type: object
+  properties:
+    journal_id: {type: string, maxLength: 64, description: "The change to undo (the id files.undo reported). Leave out for the most recent one."}
+  additionalProperties: false
+returns: {status: string, message: string}
+describe_for_model: "Undo a file change even though the file was edited since ARIA made it — the user's later edits are lost. Use only after files.undo said needs_confirmation (or offered 'undo anyway') and the user said go ahead; the user confirms again before it runs."

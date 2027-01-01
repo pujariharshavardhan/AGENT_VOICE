@@ -1,0 +1,19 @@
+# skills/routines.delete.yaml — skill manifest (Blueprint §5.4)
+name: routines.delete
+version: 1.0.0
+server: local://routines
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+compensate: routines.update
+latency_hint_ms: 40
+input_schema:
+  type: object
+  required: [routine]
+  properties:
+    routine: {type: string, maxLength: 200, description: "Routine id or name"}
+  additionalProperties: false
+returns: {ok: boolean}
+describe_for_model: "Delete a routine (scheduled recurring instruction). Undoable."

@@ -1,0 +1,18 @@
+# skills/mail.discard_draft.yaml — skill manifest (Blueprint §5.4)
+name: mail.discard_draft
+version: 1.0.0
+server: local://mail
+owner: workplace-team
+risk_tier: 1
+scopes: [mail:draft]
+specialist: systems
+idempotency: natural
+latency_hint_ms: 80
+input_schema:
+  type: object
+  required: [draft_id]
+  properties:
+    draft_id: {type: string}
+  additionalProperties: false
+returns: {ok: boolean}
+describe_for_model: "Discard an email draft (compensation for mail.draft)."

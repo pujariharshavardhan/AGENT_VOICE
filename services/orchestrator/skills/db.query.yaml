@@ -1,0 +1,18 @@
+# skills/db.query.yaml — skill manifest (Blueprint §5.4)
+name: db.query
+version: 1.0.0
+server: local://sandbox
+owner: data-team
+risk_tier: 0
+scopes: [db:read]
+specialist: analysis
+idempotency: natural
+latency_hint_ms: 200
+input_schema:
+  type: object
+  required: [view]
+  properties:
+    view: {type: string, enum: [v_ticket_counts_by_service, v_open_p1]}
+  additionalProperties: false
+returns: {rows: array}
+describe_for_model: "Read a governed, parameter-free database view. No free-form SQL."

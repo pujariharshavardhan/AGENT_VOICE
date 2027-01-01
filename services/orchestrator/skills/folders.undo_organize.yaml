@@ -1,0 +1,17 @@
+# skills/folders.undo_organize.yaml — revert the last tidy-up · package file-transform
+name: folders.undo_organize
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  properties:
+    batch_id: {type: string, maxLength: 40, description: "A specific batch to revert (default: the most recent tidy-up)."}
+  additionalProperties: false
+returns: {restored: integer}
+describe_for_model: "Undo the last folder tidy-up: moves every file from that batch back to where it was and removes the folders it created if they are empty."

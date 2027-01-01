@@ -1,0 +1,13 @@
+# skills/network.status.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: network.status
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 0
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+latency_hint_ms: 1500
+input_schema: {type: object, properties: {}, additionalProperties: false}
+returns: {wifi: object, ipv4: string, online: boolean, latency_ms: number}
+describe_for_model: "Report this computer's network: Wi-Fi name, signal strength, link speed, local IP address and internet latency."

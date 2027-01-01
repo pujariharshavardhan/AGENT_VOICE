@@ -1,0 +1,62 @@
+{"id":"ow-01","utterance":"Who is Narendra Modi? Show his photo","tool":"knowledge.entity","arg":["query","narendra modi"]}
+{"id":"ow-02","utterance":"I want Narendra Modi description in this photo page only","tool":"knowledge.entity","arg":["query","narendra modi"]}
+{"id":"ow-03","utterance":"Search the web for the latest on vLLM","tool":"web.search"}
+{"id":"ow-04","utterance":"Open YouTube and play lofi music","tool":"media.youtube","arg":["query","lofi music"]}
+{"id":"ow-05","utterance":"Play Arijit Singh songs","tool":"media.youtube"}
+{"id":"ow-06","utterance":"Generate an image of a futuristic city at night","tool":"image.generate","arg":["prompt","a futuristic city at night"]}
+{"id":"ow-07","utterance":"What's the weather in Bengaluru?","tool":"weather.current","arg":["place","Bengaluru"]}
+{"id":"ow-08","utterance":"Latest news on ISRO","tool":"news.search","arg":["query","isro"]}
+{"id":"ow-09","utterance":"Define serendipity","tool":"dictionary.define","arg":["word","serendipity"]}
+{"id":"ow-10","utterance":"Convert 100 dollars to rupees","tool":"currency.convert","arg":["to","INR"]}
+{"id":"ow-11","utterance":"Open notepad","tool":"apps.open","arg":["app","notepad"]}
+{"id":"ow-12","utterance":"Open YouTube","tool":"chrome.open","arg":["url","https://www.youtube.com"]}
+{"id":"ow-13","utterance":"Go to github.com","tool":"chrome.open","arg":["url","https://github.com"]}
+{"id":"ow-14","utterance":"Read https://en.wikipedia.org/wiki/Jarvis and summarise it","tool":"web.read"}
+{"id":"ow-15","utterance":"What is the capital of Australia?","tool":"web.answer"}
+{"id":"ow-16","utterance":"How tall is Mount Everest?","tool":"web.answer"}
+{"id":"ow-17","utterance":"Directions to Bangalore airport","tool":"chrome.open"}
+{"id":"ow-18","utterance":"Show me photos of the Taj Mahal","tool":"images.search"}
+{"id":"ow-19","utterance":"Tell me about quantum computing","tool":"knowledge.entity"}
+{"id":"ow-20","utterance":"Set a timer for 5 minutes","tool":"timers.set","arg":["seconds",300]}
+{"id":"ow-21","utterance":"Start the morning brief","tool":"brief.get"}
+{"id":"ow-22","utterance":"What does ephemeral mean?","tool":"dictionary.define"}
+{"id":"ow-23","utterance":"Open calculator","tool":"apps.open","arg":["app","calculator"]}
+{"id":"ow-24","utterance":"Tell me about the Nexus SLA","tool":"documents.search"}
+{"id":"ow-25","utterance":"Draw a logo for a coffee shop called Byte","tool":"image.generate"}
+{"id":"ow-26","utterance":"weather in new delhi tomorrow","tool":"weather.current","arg":["place","New Delhi"]}
+{"id":"ow-27","utterance":"weather in new delhi tomorrow","tool":"weather.current","arg":["day",1]}
+{"id":"ow-28","utterance":"how hot is it in Jaipur today","tool":"weather.current","arg":["place","Jaipur"]}
+{"id":"ow-29","utterance":"Will it rain in Kolkata tomorrow?","tool":"weather.current","arg":["place","Kolkata"]}
+{"id":"ow-30","utterance":"what's the weather like","tool":"weather.current","arg":["place","Bengaluru"]}
+{"id":"ow-31","utterance":"Is it raining in Chennai?","tool":"weather.current","arg":["place","Chennai"]}
+{"id":"ow-32","utterance":"Who is the prime minister of India?","tool":"web.answer"}
+{"id":"ow-33","utterance":"Who is the CEO of Tesla?","tool":"web.answer"}
+{"id":"ow-34","utterance":"Who wrote Pride and Prejudice?","tool":"web.answer"}
+{"id":"ow-35","utterance":"What is the boiling point of water?","tool":"web.answer"}
+{"id":"ow-36","utterance":"What is the largest planet in the solar system?","tool":"web.answer"}
+{"id":"ow-37","utterance":"show me a picture of Virat Kohli","tool":"knowledge.entity","arg":["query","virat kohli"]}
+{"id":"ow-38","utterance":"Who is Sachin Tendulkar","tool":"knowledge.entity","arg":["query","sachin tendulkar"]}
+{"id":"ow-39","utterance":"What is photosynthesis?","tool":"knowledge.entity","arg":["query","photosynthesis"]}
+{"id":"ow-40","utterance":"explain what a REST API is","tool":"knowledge.entity","arg":["query","rest api"]}
+{"id":"ow-41","utterance":"Translate hello to Hindi","tool":"translate.text","arg":["to","Hindi"]}
+{"id":"ow-42","utterance":"How do you say thank you in French?","tool":"translate.text","arg":["text","thank you"]}
+{"id":"ow-43","utterance":"translate good morning into Spanish","tool":"translate.text","arg":["to","Spanish"]}
+{"id":"ow-44","utterance":"What is water in Hindi","tool":"translate.text","arg":["text","water"]}
+{"id":"ow-45","utterance":"what's the meaning of the word nostalgia","tool":"dictionary.define","arg":["word","nostalgia"]}
+{"id":"ow-46","utterance":"meaning of ubiquitous","tool":"dictionary.define","arg":["word","ubiquitous"]}
+{"id":"ow-47","utterance":"What's happening in the world","tool":"news.search"}
+{"id":"ow-48","utterance":"news about cricket","tool":"news.search","arg":["query","cricket"]}
+{"id":"ow-49","utterance":"set an alarm for 7 am","tool":"reminders.set","arg":["text","Alarm"]}
+{"id":"ow-50","utterance":"set a 10 minute timer for pasta","tool":"timers.set","arg":["label","pasta"]}
+{"id":"ow-51","utterance":"How do I boil an egg?","tool":"web.answer"}
+{"id":"ow-52","utterance":"how much is 50 euros in rupees","tool":"currency.convert","arg":["from","EUR"]}
+{"id":"ow-53","utterance":"What is 25 times 4?","tool":"TEXT"}
+{"id":"ow-54","utterance":"What is 15% of 200?","tool":"TEXT"}
+{"id":"ow-55","utterance":"What is the square root of 144?","tool":"TEXT"}
+{"id":"ow-56","utterance":"good morning","tool":"TEXT"}
+{"id":"ow-57","utterance":"how's it going","tool":"TEXT"}
+{"id":"ow-58","utterance":"what's your name","tool":"TEXT"}
+{"id":"ow-59","utterance":"I'm feeling a bit stressed today","tool":"TEXT"}
+{"id":"ow-60","utterance":"nice to meet you","tool":"TEXT"}
+{"id":"ow-61","utterance":"pictures of golden retrievers","tool":"images.search","arg":["query","golden retrievers"]}
+{"id":"ow-62","utterance":"search the web for best laptops under 50000","tool":"web.search"}

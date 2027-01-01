@@ -1,0 +1,18 @@
+# skills/files.list.yaml — list a folder
+name: files.list
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 0
+scopes: [files:read]
+specialist: device
+latency_hint_ms: 100
+input_schema:
+  type: object
+  properties:
+    path: {type: string, maxLength: 500, description: "Folder to list (default: the working folder, else Home). Known names: Desktop, Documents, Downloads, Pictures, Music, Videos."}
+    pattern: {type: string, maxLength: 60, description: "Optional filename filter, e.g. *.pdf"}
+    include_hidden: {type: boolean, default: false}
+  additionalProperties: false
+returns: {items: array}
+describe_for_model: "List what's in a folder on this computer (names, sizes, dates). Use to answer 'what's in my Downloads' or to look before acting."

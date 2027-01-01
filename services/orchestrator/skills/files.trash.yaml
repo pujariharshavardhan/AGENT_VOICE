@@ -1,0 +1,18 @@
+# skills/files.trash.yaml — send files to the Recycle Bin · package file-ops-undo
+name: files.trash
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:delete]
+specialist: device
+idempotency: natural
+latency_hint_ms: 800
+input_schema:
+  type: object
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "One file to delete."}
+    paths: {type: array, minItems: 1, maxItems: 10, items: {type: string, minLength: 1, maxLength: 500}, description: "Up to 10 files to delete."}
+  additionalProperties: false
+returns: {trashed: array, preview: object}
+describe_for_model: "Delete up to 10 files on this computer by moving them to the Windows Recycle Bin (the user confirms; restorable from the Recycle Bin, never a permanent delete). For a folder or more than 10 files use files.trash_bulk. Use this — not files.delete — for the user's own files."

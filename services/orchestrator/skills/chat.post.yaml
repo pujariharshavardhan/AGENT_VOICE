@@ -1,0 +1,20 @@
+# skills/chat.post.yaml — skill manifest (Blueprint §5.4)
+name: chat.post
+version: 1.0.0
+server: local://chat
+owner: workplace-team
+risk_tier: 2
+scopes: [chat:post]
+specialist: systems
+idempotency: client_token
+latency_hint_ms: 300
+confirm: always
+input_schema:
+  type: object
+  required: [channel, text]
+  properties:
+    channel: {type: string, pattern: "^#[a-z0-9-]{2,40}$"}
+    text: {type: string, maxLength: 4000}
+  additionalProperties: false
+returns: {post_id: string}
+describe_for_model: "Post a message to a team channel."

@@ -1,0 +1,117 @@
+/* ---------- Voice call stage: always dark, lit by the orb ---------- */
+@property --stage-a { syntax: "<color>"; inherits: true; initial-value: #3730a3; }
+@property --stage-b { syntax: "<color>"; inherits: true; initial-value: #38bdf8; }
+@property --stage-c { syntax: "<color>"; inherits: true; initial-value: #e879f9; }
+
+.voice-stage {
+  color-scheme: dark;
+  /* the dark theme's tokens, so cards and controls inside the stage read correctly whatever the app theme */
+  --color-bg: #0c0c0d; --color-panel: #141416; --color-raised: #1c1c1f; --color-line: #2a2a2e; --color-focus: #52525b;
+  --color-ink: #f4f4f5; --color-muted: #a1a1aa; --color-dim: #84848c; --color-accent: #3b82f6; --color-danger: #ef4444;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px rgb(0 0 0 / 0.5);
+  --code-bg: #0f1115; --code-head: #161a20;
+  background: #05060a;
+  color: #fff;
+  transition: --stage-a 900ms ease, --stage-b 900ms ease, --stage-c 900ms ease;
+}
+
+/* the orb's light washing the room: slow-moving coloured fog behind everything */
+.stage-ambient {
+  position: absolute; inset: -20%; pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 50% 40%, color-mix(in oklab, var(--stage-a) 55%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 32% 30%, color-mix(in oklab, var(--stage-c) 22%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 70% 58%, color-mix(in oklab, var(--stage-b) 20%, transparent), transparent 72%),
+    radial-gradient(70% 50% at 50% 115%, color-mix(in oklab, var(--stage-a) 30%, transparent), transparent 70%);
+  filter: blur(30px) saturate(1.15);
+  animation: stage-drift 26s ease-in-out infinite alternate;
+}
+.stage-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 45%, rgb(0 0 0 / 0.75) 100%);
+}
+/* film grain: breaks up gradient banding and gives the stage a photographed feel */
+.stage-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* light from the ball pooling on the floor beneath it */
+.stage-floor {
+  position: absolute; left: -35%; right: -35%; top: 88%; height: 34%; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 30%, color-mix(in oklab, var(--stage-b) 34%, transparent), color-mix(in oklab, var(--stage-a) 14%, transparent) 45%, transparent 72%);
+  filter: blur(18px);
+}
+.voice-stage .aura-glow {
+  inset: -38%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--stage-b) 38%, transparent) 0%, color-mix(in oklab, var(--stage-a) 26%, transparent) 38%, transparent 68%);
+  filter: blur(22px);
+}
+.voice-stage .aura-shadow { background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.55) 0%, transparent 70%); }
+@keyframes stage-drift { 0% { transform: translate3d(-2%, -1%, 0) scale(1); } 100% { transform: translate3d(2%, 1.5%, 0) scale(1.06); } }
+
+.live-dot { width: 6px; height: 6px; border-radius: 9999px; background: #22c55e; animation: live-ping 2s ease-out infinite; }
+@keyframes live-ping { 0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55); } 80%, 100% { box-shadow: 0 0 0 7px rgb(34 197 94 / 0); } }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 9999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(255 255 255 / 0.82);
+  background-color: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(12px);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--stage-b); box-shadow: 0 0 10px var(--stage-b); }
+.status-pill--shimmer {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.14) 50%, transparent 70%);
+  background-size: 250% 100%; animation: pill-shimmer 1.6s linear infinite;
+}
+@keyframes pill-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+.stage-icon-btn {
+  display: inline-flex; height: 40px; width: 40px; align-items: center; justify-content: center; border-radius: 9999px;
+  color: rgb(255 255 255 / 0.6); transition: background-color 160ms, color 160ms;
+}
+.stage-icon-btn:hover { background: rgb(255 255 255 / 0.08); color: #fff; }
+.stage-icon-btn[aria-pressed="true"] { color: #fff; }
+
+/* glass control dock */
+.dock {
+  display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 9999px;
+  background: rgb(255 255 255 / 0.055); backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.08), 0 20px 50px -12px rgb(0 0 0 / 0.7);
+}
+.dock-btn {
+  display: inline-flex; height: 56px; width: 56px; align-items: center; justify-content: center; border-radius: 9999px;
+  color: #fff; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition: background-color 160ms, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dock-btn:hover { background: rgb(255 255 255 / 0.14); }
+.dock-btn:active, .dock-end:active { transform: scale(0.94); }
+.dock-btn--danger { color: #fca5a5; background: rgb(239 68 68 / 0.16); }
+.dock-end {
+  display: inline-flex; height: 56px; min-width: 56px; align-items: center; justify-content: center; gap: 8px; padding: 0 20px;
+  border-radius: 9999px; color: #fff; font-size: 14px; font-weight: 600;
+  background: linear-gradient(180deg, #f05252, #dc2626); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -6px rgb(220 38 38 / 0.6);
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 160ms;
+}
+.dock-end:hover { filter: brightness(1.08); }
+.voice-stage :focus-visible { outline: 2px solid var(--stage-b); outline-offset: 3px; }
+
+.stage-sheet { background: rgb(18 18 22 / 0.86); backdrop-filter: blur(24px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -10px rgb(0 0 0 / 0.8); }
+
+/* captions: each word arrives like speech — a soft focus-pull, not a paragraph dropping in */
+.cap-word { animation: cap-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes cap-in { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+.caption-fade { text-shadow: 0 2px 24px rgb(0 0 0 / 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-ambient, .live-dot, .status-pill--shimmer, .cap-word { animation: none !important; }
+  .voice-stage { transition: none; }
+}
+
+/* newest words stay in view at the bottom; older lines dissolve upward, like live subtitles */
+.caption-window {
+  display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+  max-height: min(136px, 18vh);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34%);
+}
+@media (min-width: 768px) { .caption-window { max-height: min(140px, 18vh); } }

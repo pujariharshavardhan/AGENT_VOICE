@@ -1,0 +1,17 @@
+# skills/routines.list.yaml — skill manifest (Blueprint §5.4)
+name: routines.list
+version: 1.0.0
+server: local://routines
+owner: platform-team
+risk_tier: 0
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 30
+input_schema:
+  type: object
+  properties:
+    enabled_only: {type: boolean}
+  additionalProperties: false
+returns: {routines: array}
+describe_for_model: "List the user's routines (scheduled daily/weekly/recurring instructions) with their schedule, next run and whether they are paused."

@@ -1,0 +1,29 @@
+# skills/routines.update.yaml — skill manifest (Blueprint §5.4)
+name: routines.update
+version: 1.0.0
+server: local://routines
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+compensate: routines.update
+latency_hint_ms: 50
+input_schema:
+  type: object
+  required: [routine]
+  properties:
+    routine: {type: string, maxLength: 200, description: "Routine id or name (or words from it, e.g. 'weather')"}
+    enabled: {type: boolean, description: "false pauses the routine, true resumes it"}
+    when: {type: string, maxLength: 200, description: "New schedule in plain words"}
+    rule: {type: object, description: "Optional structured schedule instead of 'when': {type: daily|weekly|every|monthly, time: 'HH:MM', days: [0=Mon..6=Sun], minutes: N, day: 1..31}"}
+    text: {type: string, maxLength: 1000}
+    name: {type: string, maxLength: 120}
+    kind: {type: string, enum: [say, ask, task]}
+    deliver: {type: string, enum: [speak, notify, brief]}
+    agent: {type: string, maxLength: 64}
+    quiet: {type: boolean}
+    restore: {type: boolean, description: "Bring back a deleted routine"}
+  additionalProperties: false
+returns: {id: string, schedule: string}
+describe_for_model: "Change, pause or resume a routine (scheduled recurring instruction): its schedule/time, wording, delivery or quiet-hours setting."

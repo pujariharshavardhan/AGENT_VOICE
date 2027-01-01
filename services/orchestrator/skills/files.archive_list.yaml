@@ -1,0 +1,17 @@
+# skills/files.archive_list.yaml — look inside a zip/tar · package file-transform
+name: files.archive_list
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 0
+scopes: [files:read]
+specialist: device
+latency_hint_ms: 300
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "The .zip / .tar / .tar.gz / .tgz file."}
+  additionalProperties: false
+returns: {count: integer, unpacked_bytes: integer, items: array}
+describe_for_model: "List what is inside a zip or tar archive on this computer (names, sizes, total unpacked size) without extracting it."

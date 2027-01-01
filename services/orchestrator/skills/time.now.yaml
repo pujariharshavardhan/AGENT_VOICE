@@ -1,0 +1,14 @@
+# skills/time.now.yaml — skill manifest (Blueprint §5.4)
+name: time.now
+version: 1.0.0
+server: local://core
+owner: platform-team
+risk_tier: 0                      # 0 read · 1 reversible write · 2 external effect · 3 irreversible
+scopes: []
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 1
+cost_hint: none
+input_schema: {type: object, properties: {}, additionalProperties: false}
+returns: {iso: string, spoken: string}
+describe_for_model: "Current local date and time for the speaker."

@@ -1,0 +1,20 @@
+# skills/image.generate.yaml — skill manifest (Blueprint §5.4)
+name: image.generate
+version: 1.0.0
+server: local://web
+owner: platform-team
+risk_tier: 1
+scopes: [media:generate]
+specialist: analysis
+idempotency: client_token
+latency_hint_ms: 15000
+input_schema:
+  type: object
+  required: [prompt]
+  properties:
+    prompt: {type: string, minLength: 3, maxLength: 600}
+    width: {type: integer, minimum: 256, maximum: 1536, default: 1024}
+    height: {type: integer, minimum: 256, maximum: 1536, default: 1024}
+  additionalProperties: false
+returns: {card: image}
+describe_for_model: "Generate an image from a text description and show it. The prompt is sent to an external image service."

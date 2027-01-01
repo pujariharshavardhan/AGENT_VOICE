@@ -1,0 +1,20 @@
+# skills/files.stats.yaml — storage insights: biggest files, disk/folder usage, file or folder info (file-intelligence)
+name: files.stats
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 0                      # read-only, time-boxed walk; nothing on the computer changes
+scopes: [files:read]
+specialist: device
+idempotency: natural
+latency_hint_ms: 4000
+cost_hint: none
+input_schema:
+  type: object
+  properties:
+    mode: {type: string, enum: [largest, usage, info], description: "largest = biggest files under the folder; usage = how full the drive is and which subfolders use the most space; info = size and dates of one file or folder. Default largest."}
+    path: {type: string, maxLength: 500, description: "Folder or file (default: Home). Known names: Desktop, Documents, Downloads …"}
+    top: {type: integer, minimum: 1, maximum: 50, description: "How many files for mode=largest (default 10)."}
+  additionalProperties: false
+returns: {items: array, disk: object, folders: array, chart: object, timedOut: boolean}
+describe_for_model: "Storage insights for this computer: the largest files in a folder, how full the drive is and which folders take the most space, or the size and dates of a file or folder. Use for 'what's taking up space', 'biggest files in Downloads', 'how much space is left', 'how big is my Videos folder'. Scans are capped at about 6 seconds, so very large folders may be partial (timedOut true)."

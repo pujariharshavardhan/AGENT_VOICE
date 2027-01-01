@@ -1,0 +1,19 @@
+# skills/files.rename.yaml — rename a file or folder on this computer · package file-ops-undo
+name: files.rename
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 150
+input_schema:
+  type: object
+  required: [path, new_name]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "The file or folder to rename."}
+    new_name: {type: string, minLength: 1, maxLength: 200, description: "Just the new name, no folder. If the extension is left out the old one is kept."}
+  additionalProperties: false
+returns: {path: string, journalId: string}
+describe_for_model: "Rename a file or folder on this computer (the user confirms). Never overwrites an existing name. Journaled — files.undo renames it back."

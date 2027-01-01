@@ -1,0 +1,19 @@
+# skills/files.copy.yaml — copy a file or folder on this computer · package file-ops-undo
+name: files.copy
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [source, destination]
+  properties:
+    source: {type: string, minLength: 1, maxLength: 500, description: "The file or folder to copy."}
+    destination: {type: string, minLength: 1, maxLength: 500, description: "A folder to copy it into, or a full new path. Copying into the same folder makes 'name (2).ext'."}
+  additionalProperties: false
+returns: {path: string, journalId: string}
+describe_for_model: "Copy a file or folder (folders up to 2000 files / 500 MB) on this computer. Never overwrites. Journaled — files.undo sends the copy to the Recycle Bin."

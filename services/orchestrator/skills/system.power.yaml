@@ -1,0 +1,20 @@
+# skills/system.power.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: system.power
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 3
+scopes: [host:apps]
+specialist: device
+idempotency: none
+compensate: system.power
+latency_hint_ms: 800
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    action: {type: string, enum: [restart, shutdown, cancel]}
+    delay_s: {type: integer, minimum: 30, maximum: 600, default: 60, description: "Seconds of warning before Windows restarts or shuts down."}
+  additionalProperties: false
+returns: {action: string, delay_s: integer}
+describe_for_model: "Schedule a restart or shutdown of this computer after a countdown (default 60 s). Unsaved work will be lost, so it always needs a typed or tapped confirmation. To stop a scheduled one, prefer system.power_cancel."

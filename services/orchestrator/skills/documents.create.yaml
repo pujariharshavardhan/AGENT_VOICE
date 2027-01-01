@@ -1,0 +1,54 @@
+# skills/documents.create.yaml — make a Word / Excel / PowerPoint file and open it
+name: documents.create
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [host:files]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [format, title]
+  properties:
+    format: {type: string, enum: [docx, xlsx, pptx], description: "docx = Word, xlsx = Excel, pptx = PowerPoint."}
+    title: {type: string, minLength: 1, maxLength: 200, description: "Document title (also the file name unless filename is given)."}
+    filename: {type: string, maxLength: 120, description: "Optional file name without extension."}
+    folder: {type: string, maxLength: 300, description: "Optional folder: Documents (default), Desktop, Downloads, or a path inside them."}
+    subtitle: {type: string, maxLength: 300, description: "pptx only: subtitle on the title slide."}
+    sections:
+      type: array
+      maxItems: 200
+      description: "docx only: the document body, in order."
+      items:
+        type: object
+        properties:
+          heading: {type: string, maxLength: 300}
+          paragraphs: {type: array, maxItems: 200, items: {type: string, maxLength: 8000}}
+          bullets: {type: array, maxItems: 200, items: {type: string, maxLength: 2000}}
+          table: {type: array, maxItems: 200, description: "rows of cells; first row is the header", items: {type: array, maxItems: 30, items: {type: string, maxLength: 500}}}
+    slides:
+      type: array
+      maxItems: 60
+      description: "pptx only: content slides after the title slide."
+      items:
+        type: object
+        properties:
+          title: {type: string, maxLength: 200}
+          bullets: {type: array, maxItems: 12, items: {type: string, maxLength: 400}}
+          notes: {type: string, maxLength: 4000, description: "speaker notes"}
+    sheets:
+      type: array
+      maxItems: 20
+      description: "xlsx only: one entry per worksheet."
+      items:
+        type: object
+        properties:
+          name: {type: string, maxLength: 31}
+          columns: {type: array, maxItems: 50, items: {type: string, maxLength: 200}}
+          rows: {type: array, maxItems: 5000, description: "cells as text; numbers like 1200 or 3.5 are stored as numbers", items: {type: array, maxItems: 50, items: {type: string, maxLength: 1000}}}
+    open: {type: boolean, default: true, description: "Open the file when done."}
+  additionalProperties: false
+returns: {created: boolean, opened: boolean, path: string}
+describe_for_model: "Create a real Word (docx), Excel (xlsx) or PowerPoint (pptx) file on this computer with the content you write, save it in Documents (never overwrites) and open it. Write complete, useful content: for a presentation 5-10 slides with 3-6 bullets each; for a document proper headings and paragraphs; for a spreadsheet clear columns and rows."

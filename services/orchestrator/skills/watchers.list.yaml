@@ -1,0 +1,17 @@
+# skills/watchers.list.yaml — skill manifest (Blueprint §5.4)
+name: watchers.list
+version: 1.0.0
+server: local://watchers
+owner: platform-team
+risk_tier: 0
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 30
+input_schema:
+  type: object
+  properties:
+    include_disabled: {type: boolean}
+  additionalProperties: false
+returns: {watchers: array}
+describe_for_model: "List what AYRA is watching for the user (news topics and events), with the last headline seen."

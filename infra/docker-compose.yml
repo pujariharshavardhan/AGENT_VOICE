@@ -1,0 +1,142 @@
+# Project ARIA — single-node stack (Blueprint Tier A pilot shape).
+#
+#   docker compose -f infra/docker-compose.yml up -d                       # core: app + stores (local engine)
+#   docker compose -f infra/docker-compose.yml --profile gpu up -d         # + vLLM T1/T2 on NVIDIA GPUs
+#   docker compose -f infra/docker-compose.yml --profile observability up -d   # + OTel, Tempo, Prometheus, Loki, Grafana
+#
+# Everything runs inside the perimeter. The inference network has no outbound route (§10.3 egress control).
+name: aria
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  # ------------------------------------------------------------------ surfaces + orchestration
+  web:
+    <<: *restart
+    build: ../apps/web
+    ports: ["8080:80"]
+    depends_on: [orchestrator]
+    networks: [edge, app]
+
+  orchestrator:
+    <<: *restart
+    build: ../services/orchestrator
+    environment:
+      ARIA_ENV: pilot
+      ARIA_DATABASE_URL: postgresql+psycopg://aria:aria@postgres:5432/aria
+      ARIA_REDIS_URL: redis://redis:6379/0
+      ARIA_NATS_URL: nats://nats:4222
+      ARIA_LLM_PROVIDER: ${ARIA_LLM_PROVIDER:-local}
+      ARIA_LLM_BASE_URL: ${ARIA_LLM_BASE_URL:-http://vllm-t1:8000/v1}
+      ARIA_MODEL_T1: ${ARIA_MODEL_T1:-Qwen/Qwen3-27B-Instruct-AWQ}
+      ARIA_MODEL_T2: ${ARIA_MODEL_T2:-openai/gpt-oss-120b}
+      ARIA_CORS_ORIGINS: http://localhost:8080
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+      nats: {condition: service_started}
+    networks: [app, data, inference]
+
+  # ------------------------------------------------------------------ stores (§8.3)
+  postgres:
+    <<: *restart
+    image: pgvector/pgvector:pg17
+    environment: {POSTGRES_USER: aria, POSTGRES_PASSWORD: aria, POSTGRES_DB: aria}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U aria"], interval: 5s, retries: 20}
+    networks: [data]
+  redis:
+    <<: *restart
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # ephemeral by design
+    networks: [data]
+  qdrant:
+    <<: *restart
+    image: qdrant/qdrant:v1.13.4
+    volumes: [qdrant:/qdrant/storage]
+    networks: [data]
+  nats:
+    <<: *restart
+    image: nats:2.10-alpine
+    command: ["-js"]
+    networks: [data]
+  minio:
+    <<: *restart
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment: {MINIO_ROOT_USER: aria, MINIO_ROOT_PASSWORD: aria-change-me}
+    volumes: [minio:/data]
+    networks: [data]
+
+  # ------------------------------------------------------------------ inference (§4.3) — vLLM everywhere
+  vllm-t1:
+    profiles: [gpu]
+    <<: *restart
+    image: vllm/vllm-openai:v0.8.5
+    command: ["--model", "${ARIA_MODEL_T1:-Qwen/Qwen3-27B-Instruct-AWQ}", "--served-model-name", "${ARIA_MODEL_T1:-Qwen/Qwen3-27B-Instruct-AWQ}",
+              "--enable-prefix-caching", "--enable-chunked-prefill", "--kv-cache-dtype", "fp8",
+              "--gpu-memory-utilization", "0.40", "--max-model-len", "16384",
+              "--enable-auto-tool-choice", "--tool-call-parser", "hermes"]
+    volumes: [/srv/models:/root/.cache/huggingface:ro]    # weights pre-pulled; never fetched at pod start
+    environment: {HF_HUB_OFFLINE: "1"}
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, device_ids: ["0"], capabilities: [gpu]}]
+    networks: [inference]
+  vllm-t2:
+    profiles: [gpu]
+    <<: *restart
+    image: vllm/vllm-openai:v0.8.5
+    command: ["--model", "${ARIA_MODEL_T2:-openai/gpt-oss-120b}", "--enable-prefix-caching",
+              "--gpu-memory-utilization", "0.85", "--max-model-len", "32768", "--port", "8000"]
+    volumes: [/srv/models:/root/.cache/huggingface:ro]
+    environment: {HF_HUB_OFFLINE: "1"}
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, device_ids: ["1"], capabilities: [gpu]}]
+    networks: [inference]
+
+  # ------------------------------------------------------------------ observability (§11.1)
+  otel-collector:
+    profiles: [observability]
+    image: otel/opentelemetry-collector-contrib:0.124.0
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes: [./otel/otel-collector.yaml:/etc/otel/config.yaml:ro]
+    networks: [app, obs]
+  tempo:
+    profiles: [observability]
+    image: grafana/tempo:2.7.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes: [./otel/tempo.yaml:/etc/tempo.yaml:ro]
+    networks: [obs]
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.3.0
+    volumes: [./otel/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    networks: [obs, app, inference]
+  loki:
+    profiles: [observability]
+    image: grafana/loki:3.5.0
+    networks: [obs]
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:11.6.1
+    ports: ["3000:3000"]
+    volumes: [./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/aria.yaml:ro]
+    networks: [obs]
+
+networks:
+  edge: {}
+  app: {}
+  data: {internal: true}
+  inference: {internal: true}     # no outbound internet route from the model network
+  obs: {internal: true}
+
+volumes:
+  pg: {}
+  qdrant: {}
+  minio: {}

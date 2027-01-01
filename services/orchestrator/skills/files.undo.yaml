@@ -1,0 +1,17 @@
+# skills/files.undo.yaml — undo the last file change ARIA made · package file-ops-undo
+name: files.undo
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 300
+input_schema:
+  type: object
+  properties:
+    journal_id: {type: string, maxLength: 64, description: "A specific change to undo (journalId from an earlier file result). Leave out for the most recent one."}
+  additionalProperties: false
+returns: {status: string, message: string}
+describe_for_model: "Undo the most recent file change made here ('undo that'): restores an overwritten or appended file, moves/renames back, removes a copy or new folder. If the file was edited since (status needs_confirmation), tell the user; only when they say go ahead call files.undo_force, which asks them to confirm. Recycle Bin deletes are restored from the Recycle Bin."

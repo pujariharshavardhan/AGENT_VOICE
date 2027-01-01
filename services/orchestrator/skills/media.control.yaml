@@ -1,0 +1,18 @@
+# skills/media.control.yaml — skill manifest (Blueprint §5.4)
+name: media.control
+version: 1.0.0
+server: local://device_audio
+owner: platform-team
+risk_tier: 1
+scopes: [host:media]
+specialist: device
+idempotency: none
+latency_hint_ms: 800
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    action: {type: string, enum: [play_pause, next, previous, stop], description: "play_pause toggles (use it for 'pause the music' and 'resume the music'); next / previous skip tracks; stop stops playback."}
+  additionalProperties: false
+returns: {action: string, status: string, now_playing: object}
+describe_for_model: "Control whatever media is playing on this computer (Spotify, YouTube in a browser, any player) with the media keys: play/pause, next, previous, stop. If status is 'sent, unverified' the key was sent but AYRA can't see the player — say you sent it, don't claim it worked. If now_playing has a title, you may name the track."

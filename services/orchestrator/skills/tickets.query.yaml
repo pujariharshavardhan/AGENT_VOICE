@@ -1,0 +1,21 @@
+# skills/tickets.query.yaml — skill manifest (Blueprint §5.4)
+name: tickets.query
+version: 1.4.0
+server: local://tickets
+owner: platform-team
+risk_tier: 0
+scopes: [tickets:read]
+specialist: systems
+idempotency: natural
+latency_hint_ms: 300
+cost_hint: low
+input_schema:
+  type: object
+  properties:
+    quarter: {type: string, enum: [last, current], default: last}
+    project: {type: string, pattern: "^[A-Z]{2,8}$"}
+    priority: {type: string, enum: [P1, P2, P3, P4]}
+    status: {type: string, enum: [open, closed, any], default: any}
+  additionalProperties: false
+returns: {count: integer, rows: "array<ticket>"}
+describe_for_model: "Query support tickets through the governed read-only view."

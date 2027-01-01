@@ -1,0 +1,8 @@
+{"id":"gr-01","question":"What did we agree with the vendor about the SLA penalty?","must_contain":["8"],"absent":false}
+{"id":"gr-02","question":"What is the cure period in the Nexus contract?","must_contain":["30"],"absent":false}
+{"id":"gr-03","question":"What is the Orbit SLA penalty?","must_contain":["10"],"absent":false}
+{"id":"gr-04","question":"What is our standard position on SLA penalty caps according to the legal wiki?","must_contain":["10%"],"absent":false}
+{"id":"gr-05","question":"What availability does Nexus commit to under the SLA?","must_contain":["99.95"],"absent":false}
+{"id":"gr-06","question":"What does the contract say about penalties for late quantum widget delivery?","absent":true}
+{"id":"gr-07","question":"What is the vendor agreement on lunar data-centre carbon offsets?","absent":true}
+{"id":"gr-08","question":"According to the wiki, what is the policy on zebra-striped server racks?","absent":true}

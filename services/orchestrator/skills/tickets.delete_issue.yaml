@@ -1,0 +1,18 @@
+# skills/tickets.delete_issue.yaml — skill manifest (Blueprint §5.4)
+name: tickets.delete_issue
+version: 1.0.0
+server: local://tickets
+owner: platform-team
+risk_tier: 3
+scopes: [tickets:write]
+specialist: systems
+idempotency: natural
+latency_hint_ms: 400
+input_schema:
+  type: object
+  required: [issue_key]
+  properties:
+    issue_key: {type: string, pattern: "^[A-Z]{2,8}-[0-9]+$"}
+  additionalProperties: false
+returns: {deleted: boolean}
+describe_for_model: "Permanently delete a ticket. Irreversible."

@@ -1,0 +1,18 @@
+# skills/system.health.yaml — skill manifest (Blueprint §5.4)
+name: system.health
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 0                      # read-only: nothing on the computer changes
+scopes: [host:read]
+specialist: device
+idempotency: natural
+latency_hint_ms: 400
+cost_hint: none
+input_schema:
+  type: object
+  properties:
+    include_processes: {type: boolean, description: "Include the top apps by CPU and memory (default true)."}
+  additionalProperties: false
+returns: {available: boolean, cpuPct: number, ramPct: number, diskPct: number, batteryPct: number, topCpu: array, topMem: array, verdict: string}
+describe_for_model: "Live health of this computer: CPU, memory, system-drive disk, battery, GPU, network and the apps using the most CPU and memory. Use for 'how is my PC doing', 'why is my laptop slow', 'what's eating my RAM', 'battery level'."

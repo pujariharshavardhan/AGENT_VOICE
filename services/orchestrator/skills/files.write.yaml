@@ -1,0 +1,20 @@
+# skills/files.write.yaml — create or change a text file (the user confirms)
+name: files.write
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 100
+input_schema:
+  type: object
+  required: [path, content]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "File to write, e.g. 'Desktop/todo.md' or a path in the working folder."}
+    content: {type: string, maxLength: 500000}
+    mode: {type: string, enum: [create, overwrite, append], default: create, description: "create a new file (fails if it exists), overwrite it, or append to it — only overwrite when the user asked to change that file."}
+  additionalProperties: false
+returns: {path: string}
+describe_for_model: "Create, overwrite or append to a text/code file on this computer. The user confirms before it is written."

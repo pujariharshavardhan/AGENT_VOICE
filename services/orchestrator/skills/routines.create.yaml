@@ -1,0 +1,26 @@
+# skills/routines.create.yaml — skill manifest (Blueprint §5.4)
+name: routines.create
+version: 1.0.0
+server: local://routines
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: client_token
+compensate: routines.delete
+latency_hint_ms: 60
+input_schema:
+  type: object
+  required: [text]
+  properties:
+    text: {type: string, maxLength: 1000, description: "What to say or do each time, in the user's words (e.g. 'tell me the weather and my first meeting')"}
+    when: {type: string, maxLength: 200, description: "When it runs, in plain words: 'every weekday at 8', 'daily at 21:30', 'mondays and thursdays at 6:30 pm', 'every 2 hours', 'on startup', 'when I'm idle for 30 minutes'"}
+    rule: {type: object, description: "Optional structured schedule instead of 'when': {type: daily|weekly|every|monthly, time: 'HH:MM', days: [0=Mon..6=Sun], minutes: N, day: 1..31}"}
+    kind: {type: string, enum: [say, ask, task], description: "say = speak this exact line; ask = do it as if the user just asked (weather, calendar, news, tools — normal approvals apply); task = start a background research task"}
+    name: {type: string, maxLength: 120}
+    deliver: {type: string, enum: [speak, notify, brief], description: "speak aloud (default), notify quietly, or add to the morning brief"}
+    agent: {type: string, maxLength: 64, description: "Optional specialist agent id to handle an 'ask' routine"}
+    quiet: {type: boolean, description: "Respect quiet hours (hold to the brief during them)"}
+  additionalProperties: false
+returns: {id: string, schedule: string, nextAt: string}
+describe_for_model: "Create a routine: a recurring or scheduled instruction — every day/weekday/weekend/monday at a time, every N hours, on startup, or when idle. Use for 'every morning tell me…', 'each weekday at 8 brief me on…', 'remind me every evening to…'. Prefer kind 'ask' when the user wants information fetched; 'say' for a fixed line."

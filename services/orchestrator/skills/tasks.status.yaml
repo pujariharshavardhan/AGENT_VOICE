@@ -1,0 +1,18 @@
+# skills/tasks.status.yaml — progress of one background task
+name: tasks.status
+version: 1.0.0
+server: local://tasks
+owner: platform-team
+risk_tier: 0
+scopes: [tasks:read]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 20
+cost_hint: none
+input_schema:
+  type: object
+  properties:
+    task_id: {type: string, maxLength: 64, description: "Task id or a unique prefix; omit to use the latest active task"}
+  additionalProperties: false
+returns: {status: string, step: integer, total: integer, minutesUsed: number, events: "last 3 progress lines"}
+describe_for_model: "Progress of a background task: status, step of total, minutes used and its last 3 progress lines. Use for 'how is my research going?' or 'is it done yet?'. Rule: with no task_id, use the latest task (the newest active one, else the newest overall) — don't ask which task."

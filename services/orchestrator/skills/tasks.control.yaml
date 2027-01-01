@@ -1,0 +1,20 @@
+# skills/tasks.control.yaml — wrap up, stop or steer a running background task
+name: tasks.control
+version: 1.0.0
+server: local://tasks
+owner: platform-team
+risk_tier: 1
+scopes: [tasks:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 50
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    action: {type: string, enum: [finish, cancel, steer], description: "finish = wrap up now and report what it has; cancel = stop and discard; steer = add guidance"}
+    task_id: {type: string, maxLength: 64, description: "Task id or a unique prefix; omit to use the latest active task"}
+    note: {type: string, maxLength: 1000, description: "Required for steer: what to change or focus on"}
+  additionalProperties: false
+returns: {id: string, action: string, ok: boolean}
+describe_for_model: "Control a running background task: 'wrap it up' → finish, 'stop the task' → cancel, 'focus on X instead' → steer with a note. Rule: with no task_id, use the latest task (the newest active one)."

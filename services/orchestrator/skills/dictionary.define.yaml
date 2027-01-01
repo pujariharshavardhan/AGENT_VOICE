@@ -1,0 +1,18 @@
+# skills/dictionary.define.yaml — skill manifest (Blueprint §5.4)
+name: dictionary.define
+version: 1.0.0
+server: local://web
+owner: knowledge-team
+risk_tier: 0
+scopes: [web:read]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 600
+input_schema:
+  type: object
+  required: [word]
+  properties:
+    word: {type: string, pattern: "^[A-Za-z' -]{1,60}$"}
+  additionalProperties: false
+returns: {card: definition}
+describe_for_model: "Dictionary definition, phonetics and examples for an English word."

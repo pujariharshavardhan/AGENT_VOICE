@@ -1,0 +1,21 @@
+# skills/files.archive.yaml — unzip an archive or create a zip · package file-transform
+name: files.archive
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 1
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 2000
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    action: {type: string, enum: [extract, create]}
+    path: {type: string, maxLength: 500, description: "extract: the archive (unpacks into a new folder named after it, beside it). create: one file or folder to zip."}
+    sources: {type: array, maxItems: 50, items: {type: string, maxLength: 500}, description: "create: several files/folders to zip together."}
+    name: {type: string, maxLength: 80, description: "create: name of the new .zip (default: the source name)."}
+  additionalProperties: false
+returns: {output: string, files: integer}
+describe_for_model: "Extract a zip/tar archive into a new folder beside it (unsafe paths, links and zip bombs are refused; nothing is overwritten), or create a new .zip from files or folders on this computer."

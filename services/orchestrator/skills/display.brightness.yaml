@@ -1,0 +1,21 @@
+# skills/display.brightness.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: display.brightness
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+compensate: display.brightness
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [mode]
+  properties:
+    mode: {type: string, enum: [get, set, change, restore], description: "get = read; set = absolute level; change = relative delta; restore = put back a previous level."}
+    level: {type: integer, minimum: 0, maximum: 100, description: "Target brightness percent for set/restore."}
+    delta: {type: integer, minimum: -100, maximum: 100, description: "Percent to add (positive) or remove (negative) for change; 'a bit' ≈ 10."}
+  additionalProperties: false
+returns: {level: integer, previous: integer}
+describe_for_model: "Read or change the built-in screen's brightness (laptops/tablets; most external monitors don't support it)."

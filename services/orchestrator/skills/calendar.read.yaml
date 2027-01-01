@@ -1,0 +1,19 @@
+# skills/calendar.read.yaml — skill manifest (Blueprint §5.4)
+name: calendar.read
+version: 1.2.0
+server: local://calendar
+owner: platform-team
+risk_tier: 0
+scopes: [calendar:read]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 120
+cost_hint: low
+input_schema:
+  type: object
+  properties:
+    date: {type: string, description: "today | tomorrow | YYYY-MM-DD", default: today}
+    first_only: {type: boolean, default: false}
+  additionalProperties: false
+returns: {events: "array<{title, startsAt, endsAt, location, attendees}>"}
+describe_for_model: "Read the speaker's calendar for a day. Resolve relative dates in the speaker's timezone."

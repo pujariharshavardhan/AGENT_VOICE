@@ -1,0 +1,19 @@
+# skills/files.open.yaml — open a file by name (searches the user's folders) in its default app
+name: files.open
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [host:files]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [name]
+  properties:
+    name: {type: string, minLength: 1, maxLength: 300, description: "The file's name or part of it as the user said it (e.g. 'resume', 'budget.xlsx', 'project report'), or a full path."}
+    kind: {type: string, enum: [document, image, video, audio, archive, code], description: "Optional: limit the search to this kind of file."}
+  additionalProperties: false
+returns: {opened: boolean, path: string}
+describe_for_model: "Open a file on this computer by its name (Word, Excel, PowerPoint, PDF, image, video …) in its default app. Searches the user's folders and opens the best match. Use folders.open for a folder or exact path, apps.open to start an app."

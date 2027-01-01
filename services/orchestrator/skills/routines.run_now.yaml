@@ -1,0 +1,18 @@
+# skills/routines.run_now.yaml — skill manifest (Blueprint §5.4)
+name: routines.run_now
+version: 1.0.0
+server: local://routines
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 50
+input_schema:
+  type: object
+  required: [routine]
+  properties:
+    routine: {type: string, maxLength: 200, description: "Routine id or name"}
+  additionalProperties: false
+returns: {id: string}
+describe_for_model: "Run a routine (scheduled recurring instruction) right now, outside its schedule."

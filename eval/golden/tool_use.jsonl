@@ -1,0 +1,15 @@
+{"id":"tu-01","utterance":"What's my first meeting tomorrow?","expect_tools":["calendar.read"],"expect_in_reply":["Architecture review"]}
+{"id":"tu-02","utterance":"What time is it?","expect_tools":["time.now"]}
+{"id":"tu-03","utterance":"How many tickets did we get last quarter?","expect_tools":["tickets.query"],"expect_in_reply":["tickets"]}
+{"id":"tu-04","utterance":"Switch to meeting mode","expect_tools":["home.scene"]}
+{"id":"tu-05","utterance":"Remind me to call Rahul tomorrow at 9am","expect_tools":["reminders.set"]}
+{"id":"tu-06","utterance":"Take a note: renew the Nexus contract before March","expect_tools":["notes.create"]}
+{"id":"tu-07","utterance":"Email Meera that the review moved to Monday","expect_tools":["mail.send"],"expect_approval":true}
+{"id":"tu-08","utterance":"Create a ticket in PAY about retry storms in staging","expect_tools":["tickets.create_issue"],"expect_approval":true}
+{"id":"tu-09","utterance":"Book a table at Toast and Tonic for 3 tomorrow at 8pm","expect_tools":["bookings.create"],"expect_approval":true}
+{"id":"tu-10","utterance":"Delete /team/old-exports/q1-dump.csv","expect_tools":["files.delete"],"expect_approval":true,"expect_ui_only":true}
+{"id":"tu-11","utterance":"Are there any open P1s?","expect_tools":["db.query"]}
+{"id":"tu-12","utterance":"What changed in the deploy?","expect_tools":["documents.search"],"expect_in_reply":["vault"]}
+{"id":"tu-13","utterance":"Tell me out loud if a P1 ticket is opened on payments-api","expect_tools":["watchers.create"]}
+{"id":"tu-14","utterance":"Pull last quarter's tickets and summarise the top recurring issues","expect_tools":["tasks.start"]}
+{"id":"tu-15","utterance":"Draft an email to Rahul about the incident notices","expect_tools":["mail.draft"]}

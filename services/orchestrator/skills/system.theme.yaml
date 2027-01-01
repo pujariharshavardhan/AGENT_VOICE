@@ -1,0 +1,21 @@
+# skills/system.theme.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: system.theme
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+compensate: system.theme
+latency_hint_ms: 500
+input_schema:
+  type: object
+  required: [mode]
+  properties:
+    mode: {type: string, enum: [dark, light, toggle, restore]}
+    apps_light: {type: boolean, description: "restore only: previous app theme (true = light)."}
+    system_light: {type: boolean, description: "restore only: previous taskbar/system theme (true = light)."}
+  additionalProperties: false
+returns: {theme: string, previous: string}
+describe_for_model: "Switch Windows between dark mode and light mode (apps and taskbar), or toggle it."

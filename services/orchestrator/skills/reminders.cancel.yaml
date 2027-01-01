@@ -1,0 +1,23 @@
+# skills/reminders.cancel.yaml — skill manifest (Blueprint §5.4)
+name: reminders.cancel
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 60
+input_schema:
+  type: object
+  properties:
+    note_id: {type: string}
+    match: {type: string, maxLength: 200, description: "How the speaker described it, e.g. 'my 5pm reminder' or 'the dentist one'"}
+    series: {type: boolean, default: false, description: "true = stop the whole repeating series, not just this occurrence"}
+  additionalProperties: false
+returns: {note_id: string, series: boolean, choices: "array when ambiguous"}
+describe_for_model: >-
+  Cancel a pending reminder or timer by note_id, or by match (the speaker's own words: its time and/or what it is
+  about). If several reminders match, nothing is cancelled and choices come back — read them and ask which one.
+  For a repeating reminder, cancel only this occurrence unless the speaker says the whole series / all of them /
+  stop reminding me, then pass series=true.

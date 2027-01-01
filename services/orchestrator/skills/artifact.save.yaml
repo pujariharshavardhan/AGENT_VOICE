@@ -1,0 +1,24 @@
+# skills/artifact.save.yaml — skill manifest (Blueprint §5.4, contract v1.4 `Artifact`)
+name: artifact.save
+version: 1.0.0
+server: local://code
+owner: platform-team
+risk_tier: 0
+scopes: [code:write]
+specialist: coder
+idempotency: natural
+latency_hint_ms: 60
+input_schema:
+  type: object
+  required: [title, kind, content]
+  properties:
+    title: {type: string, minLength: 1, maxLength: 300}
+    kind: {type: string, enum: [code, document, html, markdown]}
+    language: {type: string, maxLength: 32, description: "e.g. python, javascript, typescript, html, sql"}
+    content: {type: string, maxLength: 200000}
+    runnable: {type: boolean, description: "Show a Run button. Defaults to true for python/javascript code."}
+    artifact_id: {type: string, pattern: "^art_[a-f0-9]{12}$", description: "Update this existing artifact (new version) instead of creating one."}
+  additionalProperties: false
+redact: [content]
+returns: {artifact: Artifact, spoken: string}
+describe_for_model: "Put code or a document into the user's canvas (side panel) instead of reading it aloud. Use for any code longer than a line, scripts, HTML pages, or long documents. Pass artifact_id to revise an artifact already in the canvas; the user's own edits are kept as earlier versions."

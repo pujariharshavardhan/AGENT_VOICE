@@ -1,0 +1,22 @@
+# skills/mail.draft.yaml — skill manifest (Blueprint §5.4)
+name: mail.draft
+version: 1.3.0
+server: local://mail
+owner: workplace-team
+risk_tier: 1
+scopes: [mail:draft]
+specialist: systems
+idempotency: client_token
+compensate: mail.discard_draft
+latency_hint_ms: 150
+input_schema:
+  type: object
+  required: [to, subject, body]
+  properties:
+    to: {type: string, maxLength: 300}
+    subject: {type: string, maxLength: 200}
+    body: {type: string, maxLength: 8000}
+  additionalProperties: false
+returns: {draft_id: string}
+redact: [body]
+describe_for_model: "Create an email draft. Nothing is sent."

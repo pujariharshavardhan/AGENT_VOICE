@@ -1,0 +1,20 @@
+{
+  "name": "AYRA",
+  "short_name": "AYRA",
+  "description": "A voice-first assistant — talk or type, and get answers, images and actions.",
+  "start_url": "/#/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Ambient display", "url": "/#/core" },
+    { "name": "Approvals", "url": "/#/approvals" }
+  ]
+}

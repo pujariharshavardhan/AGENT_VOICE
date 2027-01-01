@@ -1,0 +1,17 @@
+# skills/workspace.set.yaml — set the working folder for this chat
+name: workspace.set
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 0
+scopes: [files:read]
+specialist: device
+latency_hint_ms: 50
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500}
+  additionalProperties: false
+returns: {folder: string}
+describe_for_model: "Make a folder the working folder for this chat ('work in my project folder'); later file requests with relative paths use it."

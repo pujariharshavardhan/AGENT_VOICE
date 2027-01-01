@@ -1,0 +1,18 @@
+# skills/folders.organize_plan.yaml — read-only tidy-up plan for a folder · package file-transform
+name: folders.organize_plan
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 0
+scopes: [files:read]
+specialist: device
+latency_hint_ms: 400
+input_schema:
+  type: object
+  properties:
+    path: {type: string, maxLength: 500, default: desktop, description: "Folder to tidy (default Desktop). Known names: Desktop, Downloads, Documents …"}
+    mode: {type: string, enum: [by_type, by_month, sweep], default: by_type, description: "by_type = Images/PDFs/Documents/… folders, by_month = YYYY-MM folders, sweep = everything into one folder."}
+    folder: {type: string, maxLength: 80, description: "Folder name for mode=sweep (default 'Sorted <date>')."}
+  additionalProperties: false
+returns: {plan_id: string, total: integer, targets: array}
+describe_for_model: "Dry run of tidying a folder: returns a plan (plan_id, target folders with counts and sample names) WITHOUT moving anything. Shortcuts, hidden files, files changed in the last 10 minutes and the current working folder are left alone. Show the plan, then call folders.organize_apply with the plan_id once the user agrees."

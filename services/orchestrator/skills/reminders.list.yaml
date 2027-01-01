@@ -1,0 +1,21 @@
+# skills/reminders.list.yaml — skill manifest (Blueprint §5.4)
+name: reminders.list
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 0
+scopes: []
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 40
+input_schema:
+  type: object
+  properties:
+    kind: {type: string, enum: [all, reminder, timer], default: all}
+    limit: {type: integer, minimum: 1, maximum: 50, default: 10}
+    include_missed: {type: boolean, default: true, description: "Also return reminders missed in the last 24 hours"}
+  additionalProperties: false
+returns: {items: "array<{note_id, text, kind, dueAt, spokenTime, day, repeat?}>", total: integer, missed: array}
+describe_for_model: >-
+  List the speaker's pending reminders and timers, soonest first, including how repeating ones repeat and any
+  reminders missed in the last day. Use for 'what reminders do I have', 'what's coming up', 'did I miss anything'.

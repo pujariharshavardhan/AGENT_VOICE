@@ -1,0 +1,19 @@
+# skills/files.move.yaml — move a file or folder on this computer · package file-ops-undo
+name: files.move
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 300
+input_schema:
+  type: object
+  required: [source, destination]
+  properties:
+    source: {type: string, minLength: 1, maxLength: 500, description: "The file or folder to move, e.g. 'Downloads/invoice.pdf'."}
+    destination: {type: string, minLength: 1, maxLength: 500, description: "A folder to move it into (e.g. 'Documents/Bills'), or a full new path."}
+  additionalProperties: false
+returns: {path: string, journalId: string}
+describe_for_model: "Move a file or folder to another folder on this computer (the user confirms). Never overwrites: if the name is taken it fails and suggests 'name (2).ext'. Journaled — files.undo puts it back."

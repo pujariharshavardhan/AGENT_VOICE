@@ -1,0 +1,18 @@
+# skills/compute.run.yaml — skill manifest (Blueprint §5.4)
+name: compute.run
+version: 1.0.0
+server: local://compute
+owner: platform-team
+risk_tier: 0
+scopes: [analysis:run]
+specialist: analysis
+idempotency: natural
+latency_hint_ms: 400
+input_schema:
+  type: object
+  required: [code]
+  properties:
+    code: {type: string, minLength: 1, maxLength: 8000, description: "A small pure-Python program. The value of the last line is returned; print() output is captured."}
+  additionalProperties: false
+returns: {result: string, stdout: string, variables: object}
+describe_for_model: "Instant, safe calculator in restricted Python (no approval needed). Use it for ANY non-trivial arithmetic, finance, statistics, unit maths, dates-as-numbers, and to TEST pure-logic code you wrote (define the function, run it on cases, assert results). Available: math, statistics, cmath, fractions, decimal, itertools, functools, random, and safe builtins (sum, min, max, round, sorted, range, len, zip, enumerate, …). Not available: import, files, network, classes, try/except. The last expression's value is returned."

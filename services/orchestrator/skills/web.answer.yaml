@@ -1,0 +1,18 @@
+# skills/web.answer.yaml — skill manifest (Blueprint §5.4)
+name: web.answer
+version: 1.0.0
+server: local://web
+owner: knowledge-team
+risk_tier: 0
+scopes: [web:read]
+specialist: research
+idempotency: natural
+latency_hint_ms: 3000
+input_schema:
+  type: object
+  required: [question]
+  properties:
+    question: {type: string, minLength: 2, maxLength: 400}
+  additionalProperties: false
+returns: {cards: array}
+describe_for_model: "Research any general-knowledge question on the web (search, read the best pages) and answer with sources."

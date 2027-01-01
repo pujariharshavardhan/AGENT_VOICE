@@ -1,0 +1,23 @@
+# skills/tasks.schedule.yaml — start a background task later, once or repeating
+name: tasks.schedule
+version: 1.0.0
+server: local://tasks
+owner: platform-team
+risk_tier: 1
+scopes: [tasks:write]
+specialist: conversation
+idempotency: client_token
+latency_hint_ms: 40
+input_schema:
+  type: object
+  required: [goal, at]
+  properties:
+    kind: {type: string, maxLength: 40, default: research, description: "Task kind: research, research_web, agent or ticket_analysis"}
+    goal: {type: string, minLength: 3, maxLength: 2000}
+    at: {type: string, maxLength: 64, description: "HH:MM in the speaker's local time (a past time means tomorrow), 'in 20 minutes', or ISO-8601"}
+    repeat: {type: string, enum: [daily, weekly]}
+    agent: {type: string, maxLength: 64, description: "Optional specialist agent id to run it"}
+    minutes: {type: integer, minimum: 1, maximum: 240, description: "Optional time budget in minutes"}
+  additionalProperties: false
+returns: {id: string, runAt: string, repeat: string}
+describe_for_model: "Schedule a background task to start later, once or daily/weekly — e.g. 'research AI news every morning at 7'. Use HH:MM local time when the speaker names a clock time."

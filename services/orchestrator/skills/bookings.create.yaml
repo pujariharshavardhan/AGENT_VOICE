@@ -1,0 +1,23 @@
+# skills/bookings.create.yaml — skill manifest (Blueprint §5.4)
+name: bookings.create
+version: 1.0.0
+server: local://bookings
+owner: workplace-team
+risk_tier: 2
+scopes: [bookings:write]
+specialist: systems
+idempotency: client_token
+compensate: bookings.cancel
+latency_hint_ms: 700
+confirm: always
+input_schema:
+  type: object
+  required: [place, at]
+  properties:
+    place: {type: string, maxLength: 200}
+    area: {type: string, maxLength: 200}
+    at: {type: string, description: "ISO-8601 local time"}
+    party: {type: integer, minimum: 1, maximum: 20, default: 2}
+  additionalProperties: false
+returns: {booking_id: string}
+describe_for_model: "Book a table or venue. External effect: confirm the interpretation first."

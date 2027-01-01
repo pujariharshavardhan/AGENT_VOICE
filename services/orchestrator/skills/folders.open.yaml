@@ -1,0 +1,18 @@
+# skills/folders.open.yaml — open a folder (or a file in its default app) on this computer
+name: folders.open
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [host:files]
+specialist: device
+idempotency: none
+latency_hint_ms: 300
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "A folder or file: an absolute path, a path relative to the working folder, or a known folder name — Desktop, Documents, Downloads, Pictures, Music, Videos, Home (sub-paths like 'Downloads/reports' work)."}
+  additionalProperties: false
+returns: {opened: boolean, path: string}
+describe_for_model: "Open a folder in File Explorer, or a file in its default app, on this computer. Only the user's own folders; never system or credential locations."

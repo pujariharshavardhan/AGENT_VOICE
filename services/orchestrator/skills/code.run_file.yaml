@@ -1,0 +1,24 @@
+# skills/code.run_file.yaml — run an existing script file on this computer (the user confirms)
+name: code.run_file
+version: 1.0.0
+server: local://code
+owner: platform-team
+risk_tier: 2
+scopes: [code:run]
+specialist: coder
+idempotency: none
+latency_hint_ms: 4000
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "The .py or .js file to run, e.g. 'Documents/site/build.py' or a path in the working folder."}
+    args:
+      type: array
+      maxItems: 20
+      items: {type: string, maxLength: 500}
+      description: "Command-line arguments for the script."
+    timeout_s: {type: number, minimum: 1, maximum: 120, default: 30}
+  additionalProperties: false
+returns: {stdout: string, stderr: string, exitCode: integer, timedOut: boolean, card: code_run}
+describe_for_model: "Run an existing Python or JavaScript file on this computer, in its own folder (so relative paths and project imports work; a project .venv is used when present), and show stdout/stderr. The user confirms before it runs. Limits: timeout (default 30 s, max 120), 64 KB output, no stdin, memory and process caps, no secrets in the environment. It runs as the user, so it can change files the script touches."

@@ -1,0 +1,22 @@
+# skills/analysis.run.yaml — skill manifest (Blueprint §5.4)
+name: analysis.run
+version: 1.1.0
+server: local://sandbox
+owner: data-team
+risk_tier: 0
+scopes: [analysis:run, db:read]
+specialist: analysis
+idempotency: natural
+latency_hint_ms: 1500
+cost_hint: medium
+input_schema:
+  type: object
+  required: [dataset]
+  properties:
+    dataset: {type: string, enum: [tickets]}
+    quarter: {type: string, enum: [last, current], default: last}
+    group_by: {type: string, enum: [category, service, priority], default: category}
+    top: {type: integer, minimum: 1, maximum: 20, default: 5}
+  additionalProperties: false
+returns: {table: "array<{key, count, share}>", total: integer, chart: object}
+describe_for_model: "Run an aggregation in the sandbox over a governed read-only view. Returns an artefact (table + chart spec), not prose."

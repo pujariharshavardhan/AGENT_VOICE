@@ -1,0 +1,22 @@
+# skills/speech.set_pronunciation.yaml — teach AYRA how to say a word (speech-language-lexicon)
+name: speech.set_pronunciation
+version: 1.0.0
+server: local://speech
+owner: platform-team
+risk_tier: 0
+scopes: [speech:write]
+specialist: conversation
+idempotency: natural
+compensate: speech.set_pronunciation
+latency_hint_ms: 20
+input_schema:
+  type: object
+  required: [word]
+  properties:
+    word: {type: string, minLength: 1, maxLength: 60, description: "The word or name as it is written, e.g. Koramangala"}
+    say_as: {type: string, minLength: 1, maxLength: 120, description: "How to say it, spelled the way it sounds, e.g. Kora-mung-ala"}
+    voice: {type: string, maxLength: 80, description: "Only for this voice id (omit for every voice)"}
+    remove: {type: boolean, description: "true to forget the saved pronunciation and say the word normally again"}
+  additionalProperties: false
+returns: {word: string, sayAs: string, spoken: string}
+describe_for_model: "Save how AYRA should pronounce a word or name in speech, for every voice ('pronounce Koramangala as Kora-mung-ala', 'you're saying my name wrong, it's Har-sha'). say_as is a phonetic respelling. Use remove=true to go back to the normal pronunciation."

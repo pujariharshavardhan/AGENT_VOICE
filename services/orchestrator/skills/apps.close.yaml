@@ -1,0 +1,19 @@
+# skills/apps.close.yaml — skill manifest (Blueprint §5.4) · package desktop-apps-windows
+name: apps.close
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 2
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+latency_hint_ms: 1000
+input_schema:
+  type: object
+  required: [app]
+  properties:
+    app: {type: string, minLength: 1, maxLength: 80, description: "The running app as the user named it — e.g. notepad, chrome, whatsapp, vs code, spotify."}
+    choice: {type: string, minLength: 1, maxLength: 160, description: "Only when a previous apps.close returned data.choices: the exact choice string the user picked."}
+  additionalProperties: false
+returns: {status: string, closed: integer, remaining: integer, choices: array}
+describe_for_model: "Close a running desktop app gracefully (like clicking its X — never force-kills, so unsaved work prompts still appear). data.status is closed, partially_closed or still_open (still_open usually means a 'save changes?' prompt is showing — say so, don't claim it closed). If data.needs_choice is true, read data.choices to the user and call again with the picked one as choice. AYRA never closes herself; if AYRA runs inside the browser being closed you get a choice to close only the other windows."

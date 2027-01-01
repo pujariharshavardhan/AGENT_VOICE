@@ -1,0 +1,24 @@
+# skills/tickets.create_issue.yaml — skill manifest (Blueprint §5.4)
+name: tickets.create_issue
+version: 2.1.0
+server: local://tickets
+owner: platform-team
+risk_tier: 2
+scopes: [tickets:write, "project:{project_key}"]
+specialist: systems
+idempotency: client_token
+compensate: tickets.delete_issue
+latency_hint_ms: 900
+cost_hint: low
+confirm: always
+input_schema:
+  type: object
+  required: [project_key, title]
+  properties:
+    project_key: {type: string, pattern: "^[A-Z]{2,8}$"}
+    title: {type: string, maxLength: 180}
+    body: {type: string, maxLength: 8000}
+  additionalProperties: false
+returns: {issue_key: string, url: string}
+redact: [body]
+describe_for_model: "Create a ticket. Use only after confirming the project with the user."

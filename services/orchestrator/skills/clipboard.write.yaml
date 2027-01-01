@@ -1,0 +1,20 @@
+# skills/clipboard.write.yaml — skill manifest (Blueprint §5.4) · package context-capture
+name: clipboard.write
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:clipboard]
+specialist: device
+idempotency: natural
+compensate: clipboard.write
+latency_hint_ms: 300
+redact: [text]
+input_schema:
+  type: object
+  required: [text]
+  properties:
+    text: {type: string, maxLength: 100000, description: "Exact text to place on the clipboard (empty string clears it)."}
+  additionalProperties: false
+returns: {chars: integer}
+describe_for_model: "Copy text to the user's clipboard so they can paste it elsewhere ('copy that', 'put the fixed version on my clipboard'). The previous clipboard text can be restored with undo."

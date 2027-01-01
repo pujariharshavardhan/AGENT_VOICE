@@ -1,0 +1,16 @@
+# skills/apps.running.yaml — skill manifest (Blueprint §5.4) · package desktop-apps-windows
+name: apps.running
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 0
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+latency_hint_ms: 400
+input_schema:
+  type: object
+  properties: {}
+  additionalProperties: false
+returns: {apps: array, count: integer}
+describe_for_model: "What's open on this computer right now: running apps grouped by program with window counts, memory use (when available) and flags such as minimized or heavy. Use for 'what's open?', 'what apps are running?', 'what's eating my memory?'. data.spoken is a ready short summary."

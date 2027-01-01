@@ -1,0 +1,18 @@
+# skills/bookings.cancel.yaml — skill manifest (Blueprint §5.4)
+name: bookings.cancel
+version: 1.0.0
+server: local://bookings
+owner: workplace-team
+risk_tier: 2
+scopes: [bookings:write]
+specialist: systems
+idempotency: natural
+latency_hint_ms: 500
+input_schema:
+  type: object
+  required: [booking_id]
+  properties:
+    booking_id: {type: string}
+  additionalProperties: false
+returns: {ok: boolean}
+describe_for_model: "Cancel a booking."

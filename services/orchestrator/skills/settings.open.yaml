@@ -1,0 +1,22 @@
+# skills/settings.open.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: settings.open
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+latency_hint_ms: 500
+input_schema:
+  type: object
+  required: [page]
+  properties:
+    page:
+      type: string
+      enum: [home, bluetooth, display, sound, network, network-wifi, airplane-mode, vpn, windowsupdate,
+             privacy-microphone, privacy-webcam, notifications, power-sleep, battery, personalization, colors,
+             apps, default-apps, storage, about, date-time, focus, mouse, printers]
+  additionalProperties: false
+returns: {opened: boolean}
+describe_for_model: "Open a specific Windows Settings page (Bluetooth, Wi-Fi, display, sound, Windows Update, microphone privacy, power & sleep, ...)."

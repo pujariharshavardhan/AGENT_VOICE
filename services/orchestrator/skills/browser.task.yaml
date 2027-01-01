@@ -1,0 +1,25 @@
+# skills/browser.task.yaml — skill manifest (Blueprint §5.4)
+name: browser.task
+version: 1.0.0
+server: local://browser
+owner: platform-team
+risk_tier: 2                      # acts on external sites: confirm the goal before starting
+scopes: [host:browser]
+specialist: device
+idempotency: none
+latency_hint_ms: 30000            # gateway timeout = 10x → 300 s (covers the 2-minute secure password prompt)
+confirm: always
+input_schema:
+  type: object
+  required: [goal]
+  properties:
+    goal: {type: string, minLength: 3, maxLength: 500}
+    start_url: {type: string, pattern: "^https?://", maxLength: 1000}
+    max_steps: {type: integer, minimum: 1, maximum: 25}
+  additionalProperties: false
+returns: {card: browser}
+describe_for_model: >-
+  Operate the user's controlled Chrome window on this PC to reach a goal: open a site, search it, sign in, read the
+  page, click a link, fill a form. Pass the user's goal in their words (e.g. "search Amazon for a 27-inch monitor and
+  show me the top 3", "open instagram and log in"). Never put passwords in the goal — the tool asks the user for them
+  on a secure prompt. Purchases, posts, messages and settings changes pause for confirmation.

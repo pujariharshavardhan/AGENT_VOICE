@@ -1,0 +1,22 @@
+# skills/system.volume.yaml — skill manifest (Blueprint §5.4)
+name: system.volume
+version: 1.0.0
+server: local://device_audio
+owner: platform-team
+risk_tier: 1
+scopes: [host:audio]
+specialist: device
+idempotency: natural
+compensate: system.volume
+latency_hint_ms: 150
+input_schema:
+  type: object
+  required: [mode]
+  properties:
+    mode: {type: string, enum: [get, set, change, mute, unmute, toggle_mute, restore], description: "get = read the level; set = go to an exact level; change = move up/down by delta; mute / unmute / toggle_mute; restore = go back to an earlier level (used by undo)."}
+    level: {type: integer, minimum: 0, maximum: 100, description: "Target level in percent, for set (and restore)."}
+    delta: {type: integer, minimum: -100, maximum: 100, description: "Signed change in percentage points, for change. Default +10; 'a bit' = 10, 'a lot' = 20-30."}
+    muted: {type: boolean, description: "Only for restore: the mute state to put back."}
+  additionalProperties: false
+returns: {before: integer, after: integer, muted: boolean, exact: boolean}
+describe_for_model: "The computer's master (system) volume — what music, videos and every app play at. A named level ('volume to 40', 'half volume' = 50, 'max' = 100) means mode=set; an amount or direction ('a bit louder', 'turn the music down', 'up by 20') means mode=change with a signed delta, default step 10. Also mute / unmute / get. This is NOT AYRA's own speaking voice: 'speak louder' / 'I can't hear you' while AYRA talks changes AYRA's speech volume on the client, not this. If the result says exact=false the level is approximate; say so instead of quoting a precise number."

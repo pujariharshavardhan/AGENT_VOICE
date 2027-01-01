@@ -1,0 +1,20 @@
+# skills/media.youtube.yaml — skill manifest (Blueprint §5.4)
+name: media.youtube
+version: 1.1.0
+server: local://web
+owner: platform-team
+risk_tier: 1
+scopes: [web:read, host:browser]
+specialist: device
+idempotency: natural
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query: {type: string, minLength: 2, maxLength: 200}
+    play: {type: boolean, default: true}
+    kind: {type: string, enum: [music, video], default: video}
+  additionalProperties: false
+returns: {card: video}
+describe_for_model: "Find videos on YouTube; with play=true, open the best match in Chrome on this computer. Set kind=music for a song, artist or album (ranks the real song first: official audio/video, artist and Topic channels, song length; not trailers, reactions or kids clips)."

@@ -1,0 +1,85 @@
+# skills/reminders.set.yaml — skill manifest (Blueprint §5.4)
+name: reminders.set
+version: 1.1.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: client_token
+compensate: notes.delete
+latency_hint_ms: 40
+input_schema:
+  type: object
+  required: [text, at]
+  properties:
+    text: {type: string, maxLength: 500}
+    at: {type: string, description: "ISO-8601 local time of the (first) reminder"}
+    repeat:
+      description: "Optional repeat rule. Days: 0=Monday .. 6=Sunday. Times are 24-hour HH:MM local."
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type: {const: once}
+          additionalProperties: false
+        - type: object
+          required: [type, time]
+          properties:
+            type: {const: daily}
+            time: {type: string, pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]$"}
+          additionalProperties: false
+        - type: object
+          required: [type, time, days]
+          properties:
+            type: {const: weekly}
+            time: {type: string, pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]$"}
+            days:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items: {type: integer, minimum: 0, maximum: 6}
+          additionalProperties: false
+        - type: object
+          required: [type, day, time]
+          properties:
+            type: {const: monthly}
+            day:
+              type: integer
+              description: "1..31 (clamped to the month's length) or -1 for the last day of the month"
+              anyOf:
+                - {minimum: 1, maximum: 31}
+                - {const: -1}
+            time: {type: string, pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]$"}
+          additionalProperties: false
+        - type: object
+          required: [type, minutes]
+          properties:
+            type: {const: every}
+            minutes: {type: integer, minimum: 1, maximum: 10080}
+            window:
+              type: array
+              description: "[start, end] HH:MM; an end before the start runs past midnight"
+              minItems: 2
+              maxItems: 2
+              items: {type: string, pattern: "^([01]?[0-9]|2[0-3]):[0-5][0-9]$"}
+            days:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items: {type: integer, minimum: 0, maximum: 6}
+          additionalProperties: false
+  additionalProperties: false
+returns: {note_id: string, series_id: string, repeat: string}
+describe_for_model: >-
+  Set a reminder for the speaker. For a one-off reminder pass only text and at. For a repeating reminder also pass
+  repeat, and set at to the first time it should fire. Map phrases to rules (days 0=Monday..6=Sunday):
+  'every day at 7' -> {type: daily, time: '07:00'};
+  'every weekday at 8:30' -> {type: weekly, time: '08:30', days: [0,1,2,3,4]};
+  'every weekend' -> {type: weekly, days: [5,6], time};
+  'every Monday and Thursday at 6pm' -> {type: weekly, time: '18:00', days: [0,3]};
+  'every month on the 1st' -> {type: monthly, day: 1, time};
+  'on the last day of every month' -> {type: monthly, day: -1, time};
+  'every 30 minutes from 9 to 5' -> {type: every, minutes: 30, window: ['09:00','17:00']};
+  'every 2 hours' -> {type: every, minutes: 120}.
+  Use reminders.list, reminders.cancel, reminders.snooze and reminders.update to manage existing reminders.

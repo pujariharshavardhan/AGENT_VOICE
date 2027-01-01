@@ -1,0 +1,22 @@
+# skills/reminders.update.yaml — skill manifest (Blueprint §5.4)
+name: reminders.update
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 60
+input_schema:
+  type: object
+  properties:
+    note_id: {type: string}
+    match: {type: string, maxLength: 200, description: "How the speaker described the reminder to change"}
+    at: {type: string, description: "New ISO-8601 local time"}
+    text: {type: string, maxLength: 500, description: "New reminder text"}
+  additionalProperties: false
+returns: {note_id: string, dueAt: string, text: string}
+describe_for_model: >-
+  Change the time and/or text of a pending reminder, found by note_id or by match ('move my 5pm reminder to 6').
+  If several reminders match, nothing changes and choices come back — ask which one.

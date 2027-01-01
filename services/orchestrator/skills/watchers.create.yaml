@@ -1,0 +1,24 @@
+# skills/watchers.create.yaml — skill manifest (Blueprint §5.4)
+name: watchers.create
+version: 2.0.0
+server: local://watchers
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+compensate: watchers.delete
+latency_hint_ms: 40
+input_schema:
+  type: object
+  properties:
+    topic: {type: string, minLength: 2, maxLength: 120, description: "News topic to monitor, e.g. 'Tesla'"}
+    event: {type: string, maxLength: 64, description: "Domain event to watch, e.g. system.battery_low, system.*, calendar.changed"}
+    match: {type: object, description: "Optional field filters for an event watcher"}
+    description: {type: string, maxLength: 300}
+    channel: {type: string, enum: [brief, notify, speak], description: "Default brief (quietest)"}
+    every_minutes: {type: integer, minimum: 60, maximum: 10080, description: "News check interval, default 360"}
+    trigger: {type: object, description: "Legacy form: {event, match}"}
+  additionalProperties: false
+returns: {watcherId: string}
+describe_for_model: "Start a standing watch for the user: a news topic ('keep an eye on Tesla news' -> topic) that alerts only on headlines not seen before, or a domain event. Defaults to the morning brief channel; use notify/speak only if the user asks to be told right away."

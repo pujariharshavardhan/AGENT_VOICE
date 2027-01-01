@@ -1,0 +1,41 @@
+# skills/files.convert.yaml — convert a file into a new file beside it · package file-transform
+name: files.convert
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 1
+scopes: [files:write]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [path, op]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "Source file, e.g. 'Desktop/photo.jpg' or 'Downloads/data.csv'."}
+    op:
+      type: string
+      enum: [image.resize, image.convert, image.compress, table.convert, table.filter, table.sort, json.format, json.to_csv, pdf.to_text, pdf.to_docx]
+      description: "image.resize (width/height/scale), image.convert (to: png/jpg/webp/bmp/gif/tiff), image.compress (quality 5-95, to, max_side); table.convert (to: csv/tsv/json/xlsx), table.filter (column, operator eq|contains|gt|lt, value), table.sort (by, descending); json.format (indent, minify, sort_keys), json.to_csv; pdf.to_text, pdf.to_docx."
+    params:
+      type: object
+      description: "Options for the operation (see op)."
+      properties:
+        to: {type: string, maxLength: 10}
+        width: {type: integer, minimum: 1, maximum: 20000}
+        height: {type: integer, minimum: 1, maximum: 20000}
+        scale: {type: number, minimum: 0.01, maximum: 10}
+        quality: {type: integer, minimum: 5, maximum: 95}
+        max_side: {type: integer, minimum: 16, maximum: 20000}
+        column: {type: string, maxLength: 200}
+        operator: {type: string, enum: [eq, contains, gt, lt]}
+        value: {type: [string, number, boolean]}
+        by: {type: string, maxLength: 200}
+        descending: {type: boolean}
+        indent: {type: integer, minimum: 0, maximum: 8}
+        minify: {type: boolean}
+        sort_keys: {type: boolean}
+      additionalProperties: false
+  additionalProperties: false
+returns: {output: string, before_bytes: integer, after_bytes: integer}
+describe_for_model: "Convert a file on this computer into a NEW file saved beside it as <name>-<op>.<ext> (never overwrites; image metadata such as EXIF/GPS is stripped): resize/convert/compress images, convert/filter/sort csv-json-xlsx tables, pretty-print JSON or turn it into CSV, extract PDF text or make a Word copy. Reports the size before and after."

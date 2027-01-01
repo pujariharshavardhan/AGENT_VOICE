@@ -1,0 +1,20 @@
+# skills/prefs.quiet_hours.yaml — set or clear quiet hours by voice (proactive-brief-checkin)
+name: prefs.quiet_hours
+version: 1.0.0
+server: local://prefs
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+compensate: prefs.quiet_hours
+latency_hint_ms: 30
+input_schema:
+  type: object
+  required: [from]
+  properties:
+    from: {type: string, minLength: 2, maxLength: 12, description: "Start time as HH:MM (24h), or 'off' to clear quiet hours"}
+    to: {type: string, maxLength: 12, description: "End time as HH:MM (24h); defaults to 07:00"}
+  additionalProperties: false
+returns: {from: string, to: string}
+describe_for_model: "Set quiet hours when AYRA must not speak up unprompted ('don't bother me after 11pm' → from 23:00), or clear them with from='off'."

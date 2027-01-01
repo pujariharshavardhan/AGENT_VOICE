@@ -1,0 +1,18 @@
+# skills/watchers.delete.yaml — skill manifest (Blueprint §5.4)
+name: watchers.delete
+version: 1.0.0
+server: local://watchers
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 30
+input_schema:
+  type: object
+  properties:
+    watcher_id: {type: string, maxLength: 64}
+    topic: {type: string, maxLength: 120, description: "Topic or description words of the watcher to stop"}
+  additionalProperties: false
+returns: {ok: boolean}
+describe_for_model: "Stop a watcher, by id or by its topic ('stop watching Tesla')."

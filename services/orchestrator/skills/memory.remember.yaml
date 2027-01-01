@@ -1,0 +1,23 @@
+# skills/memory.remember.yaml — save a fact the speaker asked you to remember (memory-profile-tools)
+name: memory.remember
+version: 1.0.0
+server: local://memory
+owner: platform-team
+risk_tier: 0
+scopes: []
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 60
+cost_hint: none
+input_schema:
+  type: object
+  required: [content]
+  properties:
+    content: {type: string, minLength: 3, maxLength: 400, description: "The fact in the speaker's words, e.g. 'my sister is Priya'"}
+    category: {type: string, maxLength: 40, description: "Optional: family, work, places, preferences, identity, health or general"}
+  additionalProperties: false
+returns: {saved: boolean, memoryId: string, content: string}
+describe_for_model: >-
+  Remember a fact about the speaker right now when they ask you to remember, note or keep something in mind
+  ("remember that my sister is Priya"). Passwords, codes and ID numbers are refused; sensitive topics need the
+  user's opt-in. If it is not saved, say why using the returned spoken line.

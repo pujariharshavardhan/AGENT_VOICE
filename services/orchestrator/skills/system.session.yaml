@@ -1,0 +1,18 @@
+# skills/system.session.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: system.session
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+latency_hint_ms: 300
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    action: {type: string, enum: [lock, display_off, sleep], description: "lock = lock the PC (sign-in screen); display_off = turn the monitor off until the mouse moves. For sleep use system.sleep, which asks for confirmation."}
+  additionalProperties: false
+returns: {action: string}
+describe_for_model: "Lock this computer or turn its display off (takes effect about 1.5 s later, after you speak). Nothing is lost; the user signs back in or moves the mouse. Sleep is NOT done here — call system.sleep."

@@ -1,0 +1,19 @@
+# skills/notes.create.yaml — skill manifest (Blueprint §5.4)
+name: notes.create
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: client_token
+compensate: notes.delete
+latency_hint_ms: 40
+input_schema:
+  type: object
+  required: [text]
+  properties:
+    text: {type: string, maxLength: 2000}
+  additionalProperties: false
+returns: {note_id: string}
+describe_for_model: "Create a private note for the speaker."

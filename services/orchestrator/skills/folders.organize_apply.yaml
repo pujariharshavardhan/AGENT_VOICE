@@ -1,0 +1,19 @@
+# skills/folders.organize_apply.yaml — carry out an approved tidy-up plan · package file-transform
+name: folders.organize_apply
+version: 1.0.0
+server: local://filetx
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: device
+idempotency: none
+compensate: folders.undo_organize
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [plan_id]
+  properties:
+    plan_id: {type: string, pattern: "^op_[0-9a-f]{10}$", description: "The plan_id returned by folders.organize_plan."}
+  additionalProperties: false
+returns: {batch_id: string, moved: integer}
+describe_for_model: "Apply a tidy-up plan from folders.organize_plan (moves the files into the planned folders as one batch; nothing is overwritten). The user confirms first. The batch can be reverted with folders.undo_organize."

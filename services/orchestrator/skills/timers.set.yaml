@@ -1,0 +1,20 @@
+# skills/timers.set.yaml — skill manifest (Blueprint §5.4)
+name: timers.set
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: device
+idempotency: client_token
+compensate: notes.delete
+latency_hint_ms: 20
+input_schema:
+  type: object
+  required: [seconds]
+  properties:
+    seconds: {type: integer, minimum: 5, maximum: 86400}
+    label: {type: string, maxLength: 120}
+  additionalProperties: false
+returns: {note_id: string, due_at: string}
+describe_for_model: "Start a countdown timer; AYRA speaks when it ends."

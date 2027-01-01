@@ -1,0 +1,33 @@
+# skills/files.patch.yaml — change part of an existing text/code file in place (the user sees the diff and confirms)
+name: files.patch
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 2
+scopes: [files:write]
+specialist: coder
+idempotency: none
+latency_hint_ms: 150
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "File to change, e.g. 'Documents/site/app.py' or a path in the working folder."}
+    edits:
+      type: array
+      minItems: 1
+      maxItems: 50
+      description: "Exact search/replace hunks, applied in order. Each find must match the file's current text exactly once (copy it from files.read, including indentation); add surrounding lines when it would match more than one place."
+      items:
+        type: object
+        required: [find, replace]
+        properties:
+          find: {type: string, minLength: 1, maxLength: 100000}
+          replace: {type: string, maxLength: 200000}
+        additionalProperties: false
+    unified_diff: {type: string, minLength: 1, maxLength: 300000, description: "Alternative to edits: a unified diff for this one file (context lines must match exactly)."}
+    expected_hash: {type: string, minLength: 8, maxLength: 64, description: "Optional sha256 (or its first 8+ hex chars) of the content you read; the patch is refused if the file changed since."}
+    allow_large_delete: {type: boolean, default: false, description: "Only true when the user explicitly asked to remove a large part of the file (more than 40%)."}
+  additionalProperties: false
+returns: {path: string, diff: string, added: integer, removed: integer}
+describe_for_model: "Edit an existing text or code file in place with exact find/replace hunks (or a unified diff) — prefer this over files.write for changing part of a file. Read the file first. Refused when a hunk matches nothing or several places, when it would break Python/JSON/YAML/TOML syntax, or when it would delete more than 40% of the file without allow_large_delete. The user sees the diff and confirms; 'undo that' restores the previous version."

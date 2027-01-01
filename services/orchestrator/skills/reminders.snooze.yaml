@@ -1,0 +1,21 @@
+# skills/reminders.snooze.yaml — skill manifest (Blueprint §5.4)
+name: reminders.snooze
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: client_token
+compensate: notes.delete
+latency_hint_ms: 40
+input_schema:
+  type: object
+  properties:
+    note_id: {type: string, default: last, description: "A note id, or 'last' for the reminder or timer that just went off"}
+    minutes: {type: integer, minimum: 1, maximum: 1440, default: 10}
+  additionalProperties: false
+returns: {note_id: string, dueAt: string, spokenTime: string}
+describe_for_model: >-
+  Snooze a reminder or timer. 'snooze', 'remind me again in 5 minutes', 'later' right after one went off means
+  note_id 'last'. Minutes default to 10.

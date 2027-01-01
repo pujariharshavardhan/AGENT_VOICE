@@ -1,0 +1,19 @@
+# skills/knowledge.entity.yaml — skill manifest (Blueprint §5.4)
+name: knowledge.entity
+version: 1.1.0
+server: local://web
+owner: knowledge-team
+risk_tier: 0
+scopes: [web:read]
+specialist: research
+idempotency: natural
+latency_hint_ms: 900
+input_schema:
+  type: object
+  required: [query]
+  properties:
+    query: {type: string, minLength: 2, maxLength: 200}
+    show_card: {type: boolean, default: false, description: "true ONLY if the user asked to SEE it (a photo, picture, profile card, the results list, the page, a map). Otherwise false: answer in text; sources appear as small chips."}
+  additionalProperties: false
+returns: {card: entity}
+describe_for_model: "Look up a person, place, organisation or thing (Wikipedia + Wikidata): key facts and a photo. Use the facts in your answer; set show_card only when the user wants to see the profile card or photo."

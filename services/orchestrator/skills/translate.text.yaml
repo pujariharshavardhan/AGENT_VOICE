@@ -1,0 +1,20 @@
+# skills/translate.text.yaml — skill manifest (Blueprint §5.4)
+name: translate.text
+version: 1.0.0
+server: local://web
+owner: knowledge-team
+risk_tier: 0
+scopes: [web:read]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 800
+input_schema:
+  type: object
+  required: [text, to]
+  properties:
+    text: {type: string, minLength: 1, maxLength: 450}
+    to: {type: string, minLength: 2, maxLength: 20, description: "Target language name or code, e.g. Hindi, fr"}
+    from: {type: string, minLength: 2, maxLength: 20, default: en, description: "Source language (default English)"}
+  additionalProperties: false
+returns: {card: definition}
+describe_for_model: "Translate a short word, phrase or sentence into another language (keyless MyMemory service)."

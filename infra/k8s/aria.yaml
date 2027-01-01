@@ -1,0 +1,140 @@
+# Project ARIA — Kubernetes manifests (Blueprint §9.3). Apply with:  kubectl apply -f infra/k8s/aria.yaml
+# Node pools: gpu-inference, gpu-perception, cpu-services, cpu-data. Model-resident pods are pinned with node
+# affinity and a high PriorityClass so routine scheduling never evicts them. Stores (Postgres, Redis, Qdrant,
+# NATS, MinIO) are expected from their operators/Helm charts; endpoints are injected via the ConfigMap.
+apiVersion: v1
+kind: Namespace
+metadata: {name: aria}
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: aria-model-resident}
+value: 1000000
+description: "Warm T1 replica and perception models — never evicted for routine work (§4.4 warm replicas)."
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: aria-config, namespace: aria}
+data:
+  ARIA_ENV: prod
+  ARIA_AUTH_MODE: oidc
+  ARIA_LLM_PROVIDER: openai
+  ARIA_LLM_BASE_URL: http://vllm-t1.aria.svc:8000/v1
+  ARIA_MODEL_T1: Qwen/Qwen3-27B-Instruct-AWQ
+  ARIA_MODEL_T2: openai/gpt-oss-120b
+  ARIA_REDIS_URL: redis://redis.aria-data.svc:6379/0
+  ARIA_QDRANT_URL: http://qdrant.aria-data.svc:6333
+  ARIA_NATS_URL: nats://nats.aria-data.svc:4222
+  ARIA_SEED_DEMO_DATA: "false"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc:4318
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: orchestrator, namespace: aria, labels: {app: orchestrator}}
+spec:
+  replicas: 3
+  strategy: {rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}   # session state is in Redis: rolling deploys drop nobody
+  selector: {matchLabels: {app: orchestrator}}
+  template:
+    metadata: {labels: {app: orchestrator, tier: cpu-services}}
+    spec:
+      nodeSelector: {aria.pool: cpu-services}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: orchestrator
+          image: registry.internal/aria/orchestrator:1.0.0
+          ports: [{containerPort: 8000}]
+          envFrom: [{configMapRef: {name: aria-config}}]
+          env:
+            - name: ARIA_DATABASE_URL
+              valueFrom: {secretKeyRef: {name: aria-db, key: url}}
+          readinessProbe: {httpGet: {path: /readyz, port: 8000}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 10}
+          resources: {requests: {cpu: "1", memory: 1Gi}, limits: {memory: 2Gi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: orchestrator, namespace: aria}
+spec: {selector: {app: orchestrator}, ports: [{port: 8000, targetPort: 8000}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: aria}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      nodeSelector: {aria.pool: cpu-services}
+      containers:
+        - name: web
+          image: registry.internal/aria/web:1.0.0
+          ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: aria}
+spec: {selector: {app: web}, ports: [{port: 80, targetPort: 80}]}
+---
+# T1 conversational tier: warm, pinned, never cold-started on the voice path.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: vllm-t1, namespace: aria}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: vllm-t1}}
+  template:
+    metadata: {labels: {app: vllm-t1, plane: cognition}}
+    spec:
+      priorityClassName: aria-model-resident
+      nodeSelector: {aria.pool: gpu-inference}
+      tolerations: [{key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}]
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.8.5
+          args: ["--model", "Qwen/Qwen3-27B-Instruct-AWQ", "--enable-prefix-caching", "--enable-chunked-prefill",
+                 "--kv-cache-dtype", "fp8", "--gpu-memory-utilization", "0.40", "--max-model-len", "16384",
+                 "--enable-auto-tool-choice", "--tool-call-parser", "hermes"]
+          env: [{name: HF_HUB_OFFLINE, value: "1"}]
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 60, periodSeconds: 10}
+          resources: {limits: {nvidia.com/gpu: 1}}
+          volumeMounts: [{name: weights, mountPath: /root/.cache/huggingface, readOnly: true}]
+      volumes: [{name: weights, hostPath: {path: /srv/models, type: Directory}}]   # pre-pulled on NVMe
+---
+apiVersion: v1
+kind: Service
+metadata: {name: vllm-t1, namespace: aria}
+spec: {selector: {app: vllm-t1}, ports: [{port: 8000, targetPort: 8000}]}
+---
+# Egress default-deny (§10.3). The inference pods have no outbound route at all; the orchestrator may reach only
+# in-cluster stores, inference and DNS. Tool-execution / browser workloads live in a separate namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-egress, namespace: aria}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}}]
+      ports: [{port: 53, protocol: UDP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: orchestrator-egress, namespace: aria}
+spec:
+  podSelector: {matchLabels: {app: orchestrator}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {plane: cognition}}}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: aria-data}}}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: observability}}}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: orchestrator, namespace: aria}
+spec: {minAvailable: 2, selector: {matchLabels: {app: orchestrator}}}

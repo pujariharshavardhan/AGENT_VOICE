@@ -1,0 +1,18 @@
+# skills/notes.delete.yaml — skill manifest (Blueprint §5.4)
+name: notes.delete
+version: 1.0.0
+server: local://notes
+owner: platform-team
+risk_tier: 1
+scopes: [notes:write]
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 40
+input_schema:
+  type: object
+  required: [note_id]
+  properties:
+    note_id: {type: string}
+  additionalProperties: false
+returns: {ok: boolean}
+describe_for_model: "Delete a note (compensation for notes.create and reminders.set)."

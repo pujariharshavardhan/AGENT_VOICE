@@ -1,0 +1,23 @@
+# skills/memory.forget.yaml — delete one remembered fact (memory-profile-tools)
+name: memory.forget
+version: 1.0.0
+server: local://memory
+owner: platform-team
+risk_tier: 1
+confirm: always
+scopes: []
+specialist: conversation
+idempotency: natural
+latency_hint_ms: 80
+cost_hint: none
+input_schema:
+  type: object
+  properties:
+    description: {type: string, maxLength: 300, description: "The fact to forget, described in full (e.g. 'my sister is Priya'). 'that' means the fact saved most recently."}
+    memory_id: {type: string, maxLength: 64, description: "Exact memory id, when choosing from returned choices"}
+  additionalProperties: false
+returns: {deleted: boolean, memoryId: string, choices: "array when ambiguous"}
+describe_for_model: >-
+  Forget (permanently delete) one thing you remember about the speaker: "forget that", "forget my sister's name".
+  Describe the fact in full. The user confirms first. If several memories match, nothing is deleted and choices
+  come back — read them and ask which one, then call again with its memory_id.

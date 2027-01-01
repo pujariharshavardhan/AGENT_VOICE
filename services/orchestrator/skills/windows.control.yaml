@@ -1,0 +1,31 @@
+# skills/windows.control.yaml — skill manifest (Blueprint §5.4) · package desktop-apps-windows
+name: windows.control
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: natural
+compensate: windows.control
+latency_hint_ms: 300
+input_schema:
+  type: object
+  required: [action]
+  properties:
+    target: {type: string, minLength: 1, maxLength: 200, description: "The app or window title as the user said it (chrome, notepad, 'my report'). Not needed for minimize_all."}
+    action: {type: string, enum: [focus, minimize, maximize, restore, snap_left, snap_right, minimize_all, undo], description: "focus = switch to it; snap_left/snap_right = half the screen (two calls for 'side by side'); minimize_all = show the desktop (AYRA stays visible); undo is used only by the undo button."}
+    placements:
+      type: array
+      maxItems: 256
+      description: "Only for undo: the saved window placements to put back."
+      items:
+        type: object
+        required: [hwnd, placement]
+        properties:
+          hwnd: {type: integer}
+          placement: {type: object}
+        additionalProperties: false
+  additionalProperties: false
+returns: {action: string, window: string, count: integer}
+describe_for_model: "Switch to, minimise, maximise, restore or snap a desktop window left/right, or show the desktop (minimize_all). Undoable. 'Put Chrome and VS Code side by side' = snap_left one, snap_right the other. If data.needs_choice is true, ask which of data.choices and call again with that title as target. Never targets AYRA's own window."

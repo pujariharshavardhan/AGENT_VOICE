@@ -1,0 +1,18 @@
+# skills/folders.create.yaml — make a new folder on this computer · package file-ops-undo
+name: folders.create
+version: 1.0.0
+server: local://files
+owner: platform-team
+risk_tier: 1
+scopes: [files:write]
+specialist: device
+idempotency: natural
+latency_hint_ms: 100
+input_schema:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, minLength: 1, maxLength: 500, description: "The new folder, e.g. 'Documents/Taxes 2026' or a name inside the working folder."}
+  additionalProperties: false
+returns: {path: string, journalId: string}
+describe_for_model: "Create a new folder in the user's folders on this computer. Fails if it already exists. Journaled — files.undo removes it while it is still empty."

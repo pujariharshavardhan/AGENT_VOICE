@@ -1,0 +1,18 @@
+# skills/apps.open.yaml — skill manifest (Blueprint §5.4)
+name: apps.open
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 1
+scopes: [host:apps]
+specialist: device
+idempotency: none
+latency_hint_ms: 1500
+input_schema:
+  type: object
+  required: [app]
+  properties:
+    app: {type: string, minLength: 1, maxLength: 60, pattern: "^[A-Za-z0-9][A-Za-z0-9 +.&'-]{0,59}$", description: "The app's name as the user said it — e.g. chrome, notepad, calculator, vs code, teams, settings, camera, photos, word, excel, spotify, whatsapp. Any installed app works."}
+  additionalProperties: false
+returns: {opened: boolean, already_running: boolean, focused: boolean, verified: string}
+describe_for_model: "Open any installed desktop app on this computer by name (built-ins, Start-menu and Microsoft Store apps). If it is already running it is brought to the front instead of starting a second copy (data.already_running). data.verified is yes once its window appeared, or unknown if it was launched but no window showed yet — then say it is starting, not that it is open."

@@ -1,0 +1,13 @@
+# skills/system.sleep.yaml — skill manifest (Blueprint §5.4) · package system-power-display
+name: system.sleep
+version: 1.0.0
+server: local://host
+owner: platform-team
+risk_tier: 3
+scopes: [host:apps]
+specialist: device
+idempotency: none
+latency_hint_ms: 300
+input_schema: {type: object, properties: {}, additionalProperties: false}
+returns: {action: string}
+describe_for_model: "Put this computer to sleep. Ends the voice session until the PC wakes; needs a typed or tapped confirmation on screen."

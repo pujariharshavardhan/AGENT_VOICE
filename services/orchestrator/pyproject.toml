@@ -1,0 +1,48 @@
+[project]
+name = "aria-orchestrator"
+version = "1.0.0"
+description = "Project ARIA — orchestration plane: session API, turn graph, policy gate, tool gateway, memory and retrieval."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.12",
+  "uvicorn[standard]==0.34.2",
+  "pydantic==2.11.4",
+  "pydantic-settings==2.9.1",
+  "sqlalchemy==2.0.40",
+  "jsonschema==4.23.0",
+  "httpx==0.28.1",
+  "pyyaml==6.0.2",
+  "tzdata==2025.2",
+  "python-multipart==0.0.20",
+  "pymupdf==1.25.5",
+  "anthropic==2.14.0",
+  "piper-tts==1.8.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5", "pytest-asyncio==0.26.0"]
+postgres = ["psycopg[binary]==3.2.6"]
+browser = ["playwright==1.65.2"]
+code = ["matplotlib==3.10.3"]   # charts inside the code.run sandbox (optional; tests skip without it)
+redis = ["redis==5.2.1"]
+nats = ["nats-py==2.10.0"]
+otel = ["opentelemetry-sdk==1.32.1", "opentelemetry-exporter-otlp==1.32.1"]
+# All of the following are imported lazily; ARIA works without them (with built-in fallbacks).
+docs = ["python-docx==1.2.0", "openpyxl==3.1.5", "python-pptx==1.0.2"]   # richer DOCX/XLSX/PPTX reading + xlsx/docx output
+host = ["psutil>=5.9"]                                                  # network rates, top processes, app memory/CPU
+winaudio = ["pycaw>=20240210; sys_platform == 'win32'", "comtypes>=1.4; sys_platform == 'win32'",
+            "winsdk>=1.0.0b10; sys_platform == 'win32'"]                # exact volume via pycaw; now-playing titles
+youtube = ["youtube-transcript-api>=1.0"]                               # more reliable video transcripts
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aria*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = ["network: hits real public APIs"]
